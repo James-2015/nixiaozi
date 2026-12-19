@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>你小子 OJ · 100 题均衡难度版</title>
+<title>你小子 OJ · 已过打勾版</title>
 <style>
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Fira Code',monospace; }
     body { background: radial-gradient(circle at 20% 10%, #0d1526, #05080f 90%); min-height:100vh; color:#e2ecff; }
@@ -41,11 +41,12 @@
     .auth-msg.err { color:#ff9eb5; }
     .auth-msg.ok { color:#7ae0b0; }
     .problem-list { display:flex; flex-direction:column; gap:0.6rem; max-height:70vh; overflow-y:auto; padding-right:0.3rem; }
-    .problem-item { display:flex; align-items:center; gap:1rem; background:#0b101a; border:1px solid #223049; border-radius:0.7rem; padding:0.7rem 1rem; transition:0.15s; cursor:pointer; }
+    .problem-item { display:flex; align-items:center; gap:0.8rem; background:#0b101a; border:1px solid #223049; border-radius:0.7rem; padding:0.7rem 1rem; transition:0.15s; cursor:pointer; }
     .problem-item:hover { border-color:#5a7fc0; background:#0e1524; }
-    .problem-item .pid { font-size:0.8rem; color:#5a7fc0; font-weight:700; width:3.5rem; }
+    .problem-item .pstatus-icon { font-size:0.95rem; width:1.2rem; text-align:center; flex-shrink:0; }
+    .problem-item .pid { font-size:0.8rem; color:#5a7fc0; font-weight:700; width:3.5rem; flex-shrink:0; }
     .problem-item .ptitle { font-size:0.9rem; color:#d2e2ff; flex:1; }
-    .problem-item .pdiff { font-size:0.7rem; padding:0.15rem 0.6rem; border-radius:1rem; }
+    .problem-item .pdiff { font-size:0.7rem; padding:0.15rem 0.6rem; border-radius:1rem; flex-shrink:0; }
     .pdiff.easy { background:#1a3a2a; color:#7ae0b0; }
     .pdiff.medium { background:#3a2a1a; color:#ffcc7a; }
     .pdiff.hard { background:#3b1f2a; color:#ff9eb5; }
@@ -76,8 +77,8 @@
     .admin-layout { display:flex; gap:1rem; flex-wrap:wrap; }
     .admin-left { flex:1 1 360px; min-width:280px; }
     .admin-right { flex:1 1 600px; min-width:300px; }
-    .member-item { display:flex; align-items:center; gap:0.6rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.5rem 0.8rem; margin-bottom:0.5rem; }
-    .member-item .mname { font-size:0.85rem; color:#d2e2ff; flex:1; }
+    .member-item { display:flex; align-items:center; gap:0.6rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.5rem 0.8rem; margin-bottom:0.5rem; flex-wrap:wrap; }
+    .member-item .mname { font-size:0.85rem; color:#d2e2ff; flex:1; min-width:80px; }
     .member-item .mrole { font-size:0.7rem; padding:0.15rem 0.6rem; border-radius:1rem; }
     .mrole.admin { background:#3a2a1a; color:#ffcc7a; border:1px solid #7a5a3a; }
     .mrole.user { background:#1a2740; color:#8aa4d4; border:1px solid #2c4062; }
@@ -91,6 +92,11 @@
     .modal h3 { font-size:1rem; color:#bdd4ff; margin-bottom:0.8rem; }
     .modal-actions { display:flex; gap:0.6rem; justify-content:flex-end; margin-top:1rem; }
     .storage-info { position:fixed; bottom:0.5rem; left:0.5rem; font-size:0.65rem; color:#5f7aa8; font-family:'Fira Code',monospace; z-index:50; pointer-events:none; }
+    .two-inputs { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .two-inputs .form-group { flex:1; min-width:120px; }
+    .problem-filter { display:flex; gap:0.5rem; margin-bottom:0.6rem; flex-wrap:wrap; }
+    .problem-filter button { font-size:0.7rem; padding:0.2rem 0.7rem; border-radius:1rem; background:#0f1726; border:1px solid #24344f; color:#8aa4d4; cursor:pointer; }
+    .problem-filter button.active { background:#2f5288; color:#fff; border-color:#7aa2ff; }
 </style>
 </head>
 <body>
@@ -131,7 +137,7 @@
             这是一个以 C++ 为模板创造的「你小子」编程语言在线评测平台。<br>
             初始内置 <strong style="color:#bdd4ff;">100 道题目</strong>：<strong style="color:#7ae0b0;">33 简单</strong> + <strong style="color:#ffcc7a;">34 中等</strong> + <strong style="color:#ff9eb5;">33 困难</strong>。<br>
             代码编辑器支持 <strong style="color:#7ae0b0;">Eclipse 风格自动补全</strong>：输入 <code>{</code> 自动补 <code>}</code>，回车智能缩进，Tab 插入 4 空格。<br>
-            用 <code style="color:#7ae0b0;">playgame</code> 代替 <code>int</code>，用 <code style="color:#7ae0b0;">vomit</code> 代替 <code>cout</code>……
+            已通过的题目会在题目列表前显示 <strong style="color:#7ae0b0;">✅</strong>，尝试未通过显示 <strong style="color:#ffcc7a;">🔸</strong>。
         </p>
         <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
             <button class="btn-sm btn-primary" onclick="showPage('problems')">开始做题</button>
@@ -150,6 +156,12 @@
 <div class="page hidden" id="page-problems">
     <div class="card">
         <h2>📋 题目列表 <span class="sub">共 <span id="problemTotal">0</span> 题 · 点击开始做题</span></h2>
+        <div class="problem-filter" id="problemFilter">
+            <button class="active" data-filter="all" onclick="setProblemFilter('all')">全部</button>
+            <button data-filter="ac" onclick="setProblemFilter('ac')">✅ 已通过</button>
+            <button data-filter="tried" onclick="setProblemFilter('tried')">🔸 尝试过</button>
+            <button data-filter="todo" onclick="setProblemFilter('todo')">未做</button>
+        </div>
         <div class="problem-list" id="problemList"></div>
         <div class="empty" id="emptyProblems">暂无题目</div>
     </div>
@@ -226,19 +238,23 @@ playgame main() {
     <div class="admin-layout">
         <div class="admin-left">
             <div class="card">
-                <h2>👥 成员管理</h2>
+                <h2>👥 成员管理 <span class="sub">超管可改用户名 / 密码 / 角色 / 删除</span></h2>
                 <div id="memberList"></div>
                 <div class="empty" id="emptyMembers">暂无成员</div>
-                <div style="margin-top:0.8rem; display:flex; gap:0.5rem;">
-                    <input type="text" id="newMemberName" placeholder="新成员用户名" style="flex:1; background:#0c1220; border:1px solid #2c4062; border-radius:0.5rem; color:#d2e2ff; padding:0.4rem 0.6rem; font-size:0.8rem; outline:none;">
+                <div class="card" style="background:#0b101a; border:1px solid #223049; margin-top:0.8rem;">
+                    <h2 style="font-size:0.9rem;">➕ 添加成员（用户名 + 密码）</h2>
+                    <div class="two-inputs">
+                        <div class="form-group"><label>用户名</label><input type="text" id="newMemberName" placeholder="3-16 位字符"></div>
+                        <div class="form-group"><label>密码</label><input type="text" id="newMemberPassword" placeholder="至少 4 位"></div>
+                    </div>
                     <button class="btn-sm btn-success" onclick="adminAddMember()">+ 添加成员</button>
                 </div>
             </div>
             <div class="card">
-                <h2>⚙️ 我的账号</h2>
+                <h2>⚙️ 我的账号 <span class="sub">成员自己改密码，无需审批</span></h2>
                 <div class="form-group">
-                    <label>修改密码</label>
-                    <input type="password" id="newPasswordInput" placeholder="新密码">
+                    <label>修改自己的密码</label>
+                    <input type="password" id="newPasswordInput" placeholder="新密码（至少 4 位）">
                 </div>
                 <button class="btn-sm btn-primary" onclick="changePassword()">修改密码</button>
             </div>
@@ -293,7 +309,7 @@ playgame main() {
 // 双层存储：IndexedDB + localStorage
 // ============================================================
 const DB_NAME = 'nixiaozi_oj_db';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 let idb = null;
 
 const LS_KEYS = {
@@ -414,7 +430,7 @@ async function getCurrentUser() {
 }
 
 // ============================================================
-// 生成 100 道初始题目：33 简单 + 34 中等 + 33 困难
+// 生成 100 道初始题目（33 简单 + 34 中等 + 33 困难）
 // ============================================================
 function buildDefaultProblems() {
     const problems = [];
@@ -432,10 +448,7 @@ function buildDefaultProblems() {
         });
     };
 
-    // ==========================================================
-    // 简单题：33 道
-    // ==========================================================
-    // 1. A + B
+    // ---------- 简单题 33 ----------
     add('A + B', 'easy',
         '输入两个整数 a 和 b，输出 a + b。',
         '一行两个整数 a, b。', '一个整数，表示 a + b。',
@@ -445,13 +458,11 @@ function buildDefaultProblems() {
             { input: '10 20', output: '30' },
             { input: '100 200', output: '300' }
         ]);
-    // 2. Hello, 你小子
     add('Hello, 你小子', 'easy',
         '输出一行 Hello, 你小子!',
         '无输入。', '输出 Hello, 你小子!',
         '', 'Hello, 你小子!');
 
-    // 3~12. 10 道 四则运算
     for (let i = 1; i <= 10; i++) {
         const a = i * 3 + 5, b = i * 2 + 3;
         const op = i % 4;
@@ -463,7 +474,6 @@ function buildDefaultProblems() {
         add(title, 'easy', desc, '无输入。', '输出计算结果。', '', '' + ans);
     }
 
-    // 13~20. 8 道 最大值/最小值/求和
     for (let i = 1; i <= 8; i++) {
         const a = i * 7 + 1, b = i * 5 + 2, c = i * 3 + 4;
         let title, ans;
@@ -473,7 +483,6 @@ function buildDefaultProblems() {
         add(title, 'easy', title + '。', '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 21~26. 6 道 基础数学（阶乘 / 斐波那契 / 奇偶 / 质数）
     for (let i = 1; i <= 6; i++) {
         let title, desc, ans;
         if (i <= 2) {
@@ -495,7 +504,6 @@ function buildDefaultProblems() {
         add(title, 'easy', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 27~33. 7 道 基础字符串（长度 / 反转 / 回文 / 大写）
     const easyStrs = ['nixiaozi', 'hello', 'world', 'acsl', 'oj', 'code', 'test'];
     for (let i = 0; i < 7; i++) {
         const s = easyStrs[i];
@@ -509,10 +517,7 @@ function buildDefaultProblems() {
         add(title, 'easy', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // ==========================================================
-    // 中等题：34 道
-    // ==========================================================
-    // 34~43. 10 道 数组求和 / 排序 / 去重
+    // ---------- 中等题 34 ----------
     for (let i = 1; i <= 10; i++) {
         const arr = [];
         for (let k = 0; k < 5; k++) arr.push(i * 3 + k * 2 + 1);
@@ -523,7 +528,6 @@ function buildDefaultProblems() {
         add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 44~53. 10 道 字符串进阶（出现次数 / 替换 / 连接 / 比较 / 计数）
     const medStrs = [
         ['banana', 'a'], ['hello world', 'l'], ['programming', 'm'], ['algorithm', 'i'],
         ['computer', 'c'], ['science', 'e'], ['browser', 'r'], ['function', 'n'],
@@ -546,7 +550,6 @@ function buildDefaultProblems() {
         add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 54~60. 7 道 模拟 / 数字处理
     for (let i = 1; i <= 7; i++) {
         const n = i * 17 + 9;
         let title, desc, ans;
@@ -568,7 +571,6 @@ function buildDefaultProblems() {
         add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 61~67. 7 道 日期 / 时间 / 进制基础
     for (let i = 1; i <= 7; i++) {
         let title, desc, ans;
         if (i <= 3) {
@@ -590,10 +592,7 @@ function buildDefaultProblems() {
         add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // ==========================================================
-    // 困难题：33 道
-    // ==========================================================
-    // 68~73. 6 道 GCD / LCM
+    // ---------- 困难题 33 ----------
     for (let i = 1; i <= 6; i++) {
         const a = i * 12 + 8, b = i * 18 + 6;
         let title, desc, ans;
@@ -613,7 +612,6 @@ function buildDefaultProblems() {
         add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 74~79. 6 道 平方和 / 立方和 / 累加
     for (let i = 1; i <= 6; i++) {
         const n = i + 3;
         let title, desc, ans;
@@ -638,7 +636,6 @@ function buildDefaultProblems() {
         add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 80~85. 6 道 矩阵 / 二维数组
     for (let i = 1; i <= 6; i++) {
         const n = i + 1;
         let title, desc, ans;
@@ -658,7 +655,6 @@ function buildDefaultProblems() {
         add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 86~91. 6 道 质因数分解 / 回文数 / 数字统计
     for (let i = 1; i <= 6; i++) {
         const n = i * 23 + 7;
         let title, desc, ans;
@@ -683,7 +679,6 @@ function buildDefaultProblems() {
         add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 92~100. 9 道 组合数学 / 递推
     for (let i = 1; i <= 9; i++) {
         let title, desc, ans;
         if (i <= 3) {
@@ -711,27 +706,19 @@ function buildDefaultProblems() {
         add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
     }
 
-    // 校验：确保恰好 100 题，33 简单 / 34 中等 / 33 困难
-    // 如果数量有偏差，补齐/裁剪
-    const easyCount = problems.filter(p => p.difficulty === 'easy').length;
-    const mediumCount = problems.filter(p => p.difficulty === 'medium').length;
-    const hardCount = problems.filter(p => p.difficulty === 'hard').length;
-
-    // 补齐简单题
+    // 补齐/裁剪到 100（33/34/33）
     let extra = 1;
     while (problems.filter(p => p.difficulty === 'easy').length < 33) {
         const a = 100 + extra, b = 200 + extra;
         add(`计算 ${a} + ${b}`, 'easy', `输出 ${a} + ${b} 的值。`, '无输入。', '输出结果。', '', '' + (a + b));
         extra++;
     }
-    // 补齐中等题
     extra = 1;
     while (problems.filter(p => p.difficulty === 'medium').length < 34) {
         const n = 10 + extra;
         add(`计算 ${n} 的各位数字之和`, 'medium', `输出 ${n} 的各位数字之和。`, '无输入。', '输出结果。', '', '' + String(n).split('').reduce((a, b) => a + Number(b), 0));
         extra++;
     }
-    // 补齐困难题
     extra = 1;
     while (problems.filter(p => p.difficulty === 'hard').length < 33) {
         const n = 5 + extra;
@@ -739,10 +726,7 @@ function buildDefaultProblems() {
         add(`计算 1² + 2² + ... + ${n}²`, 'hard', `输出 1² + 2² + ... + ${n}² 的值。`, '无输入。', '输出结果。', '', '' + sum);
         extra++;
     }
-
-    // 如果超过 100，裁剪到 100
-    const finalProblems = problems.slice(0, 100);
-    return finalProblems;
+    return problems.slice(0, 100);
 }
 
 // ============================================================
@@ -764,7 +748,6 @@ async function initDataIfNeeded() {
 
     let users = await getUsers();
     let changed = false;
-
     if (!users.find(u => u.username === 'James')) {
         users.push({ username: 'James', password: 'James', role: 'admin', isSuper: true, createdAt: Date.now() });
         changed = true;
@@ -788,15 +771,12 @@ async function initDataIfNeeded() {
             if (!existingIds.has('p_' + i)) { needRebuild = true; break; }
         }
     }
-
-    // 额外检查难度分布：如果不是 33/34/33，也重建
     if (!needRebuild) {
         const easy = problems.filter(p => p.difficulty === 'easy').length;
         const medium = problems.filter(p => p.difficulty === 'medium').length;
         const hard = problems.filter(p => p.difficulty === 'hard').length;
         if (easy !== 33 || medium !== 34 || hard !== 33) needRebuild = true;
     }
-
     if (needRebuild) {
         const userProblems = problems.filter(p => {
             const m = /^p_(\d+)$/.exec(p.id);
@@ -980,22 +960,70 @@ async function renderHomeStats() {
 }
 
 // ============================================================
-// 题目列表
+// 题目列表（带已过打勾）
 // ============================================================
+let problemFilter = 'all';
+
+function setProblemFilter(f) {
+    problemFilter = f;
+    document.querySelectorAll('#problemFilter button').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === f);
+    });
+    renderProblems();
+}
+
 async function renderProblems() {
     const problems = await getProblems();
+    const user = await getCurrentUser();
+    const subs = await getSubmissions();
+
+    // 计算当前用户的题目状态
+    const acSet = new Set();
+    const triedSet = new Set();
+    if (user) {
+        subs.filter(s => s.username === user.username).forEach(s => {
+            triedSet.add(s.problemId);
+            if (s.ac) acSet.add(s.problemId);
+        });
+    }
+
+    // 过滤
+    let filtered = problems;
+    if (problemFilter === 'ac') filtered = problems.filter(p => acSet.has(p.id));
+    else if (problemFilter === 'tried') filtered = problems.filter(p => triedSet.has(p.id) && !acSet.has(p.id));
+    else if (problemFilter === 'todo') filtered = problems.filter(p => !triedSet.has(p.id));
+
     const list = document.getElementById('problemList');
     const empty = document.getElementById('emptyProblems');
     const totalEl = document.getElementById('problemTotal');
     if (totalEl) totalEl.textContent = problems.length;
-    if (problems.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+
+    if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.textContent = problemFilter === 'all' ? '暂无题目' : '没有符合条件的题目';
+        empty.style.display = 'block';
+        return;
+    }
     empty.style.display = 'none';
-    list.innerHTML = problems.map((p, idx) => `
+
+    list.innerHTML = filtered.map(p => {
+        const idx = problems.indexOf(p) + 1;
+        let statusIcon = '';
+        if (user) {
+            if (acSet.has(p.id)) statusIcon = '<span class="pstatus-icon" style="color:#7ae0b0;" title="已通过">✅</span>';
+            else if (triedSet.has(p.id)) statusIcon = '<span class="pstatus-icon" style="color:#ffcc7a;" title="尝试过">🔸</span>';
+            else statusIcon = '<span class="pstatus-icon" style="color:#3a4a5a;" title="未做">○</span>';
+        } else {
+            statusIcon = '<span class="pstatus-icon" style="color:#3a4a5a;" title="未登录">○</span>';
+        }
+        return `
         <div class="problem-item" onclick="openSolve('${p.id}')">
-            <div class="pid">#${idx + 1}</div>
+            ${statusIcon}
+            <div class="pid">#${idx}</div>
             <div class="ptitle">${escapeHtml(p.title)}</div>
             <div class="pdiff ${p.difficulty}">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</div>
-        </div>`).join('');
+        </div>`;
+    }).join('');
 }
 
 // ============================================================
@@ -1007,8 +1035,18 @@ async function openSolve(problemId) {
     const p = problems.find(x => x.id === problemId);
     if (!p) { showToast('题目不存在'); return; }
     currentProblem = p;
+
+    // 查询当前用户是否已 AC 此题
+    const user = await getCurrentUser();
+    let acBadge = '';
+    if (user) {
+        const subs = await getSubmissions();
+        const ac = subs.some(s => s.username === user.username && s.problemId === problemId && s.ac);
+        if (ac) acBadge = '<span style="color:#7ae0b0; font-size:0.85rem; margin-left:0.5rem;" title="已通过">✅ 已通过</span>';
+    }
+
     document.getElementById('solveHeader').innerHTML = `
-        <h2>📝 ${escapeHtml(p.title)} <span class="pdiff ${p.difficulty}" style="font-size:0.7rem; margin-left:0.5rem;">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</span></h2>`;
+        <h2>📝 ${escapeHtml(p.title)} <span class="pdiff ${p.difficulty}" style="font-size:0.7rem; margin-left:0.5rem;">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</span>${acBadge}</h2>`;
     document.getElementById('problemDesc').textContent = p.description || '（无描述）';
     document.getElementById('problemSamples').innerHTML = `
         <div style="margin-top:0.8rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.6rem 0.8rem;">
@@ -1263,6 +1301,14 @@ async function submitSolve() {
             ac: passed === testcases.length,
             time: Date.now()
         });
+
+        // 如果 AC 了，更新题目头部显示 ✅
+        if (passed === testcases.length) {
+            const badge = document.createElement('span');
+            badge.style.cssText = 'color:#7ae0b0; font-size:0.85rem; margin-left:0.5rem;';
+            badge.textContent = '✅ 已通过';
+            document.getElementById('solveHeader').querySelector('h2').appendChild(badge);
+        }
     } catch (e) {
         showToast('评测异常：' + e.message);
         appendSolveLine('\n[评测异常] ' + e.message, 'err');
@@ -1400,6 +1446,8 @@ async function renderMemberList() {
         if (!isSelf && !u.isSuper) {
             if (u.role === 'admin') btns += `<button class="btn-sm" onclick="adminSetRole('${u.username}','user')">设为普通</button>`;
             else btns += `<button class="btn-sm btn-primary" onclick="adminSetRole('${u.username}','admin')">设为管理员</button>`;
+            btns += `<button class="btn-sm" onclick="adminEditUsername('${u.username}')">改名</button>`;
+            btns += `<button class="btn-sm" onclick="adminEditPassword('${u.username}')">改密</button>`;
             btns += `<button class="btn-sm btn-danger" onclick="adminDeleteMember('${u.username}')">删除</button>`;
         }
         return `<div class="member-item">
@@ -1411,14 +1459,17 @@ async function renderMemberList() {
 }
 async function adminAddMember() {
     const name = document.getElementById('newMemberName').value.trim();
+    const pass = document.getElementById('newMemberPassword').value.trim();
     if (!name) { showToast('请输入用户名'); return; }
     if (name.length < 3 || name.length > 16) { showToast('用户名长度 3-16 位'); return; }
+    if (!pass || pass.length < 4) { showToast('密码至少 4 位'); return; }
     const users = await getUsers();
     if (users.find(u => u.username === name)) { showToast('用户名已存在'); return; }
-    users.push({ username: name, password: '123456', role: 'user', isSuper: false, createdAt: Date.now() });
+    users.push({ username: name, password: pass, role: 'user', isSuper: false, createdAt: Date.now() });
     await saveUsers(users);
     document.getElementById('newMemberName').value = '';
-    showToast('已添加成员，默认密码 123456');
+    document.getElementById('newMemberPassword').value = '';
+    showToast('已添加成员 ' + name + '，密码 ' + pass);
     renderMemberList();
 }
 async function adminDeleteMember(name) {
@@ -1437,6 +1488,38 @@ async function adminSetRole(name, role) {
     await saveUsers(users);
     showToast('已修改角色为 ' + (role === 'admin' ? '管理员' : '普通成员'));
     renderMemberList(); renderRank();
+}
+async function adminEditUsername(name) {
+    const newName = prompt('将 ' + name + ' 改名为：', name);
+    if (newName === null) return;
+    const trimmed = newName.trim();
+    if (trimmed.length < 3 || trimmed.length > 16) { showToast('用户名长度需 3-16 位'); return; }
+    const users = await getUsers();
+    if (trimmed !== name && users.find(u => u.username === trimmed)) { showToast('新用户名已存在'); return; }
+    const u = users.find(x => x.username === name);
+    if (!u) { showToast('成员不存在'); return; }
+    u.username = trimmed;
+    await saveUsers(users);
+    // 如果改的是当前登录用户，更新 session
+    const cur = await getCurrentUser();
+    if (cur && cur.username === name) {
+        await saveCurrentUser(u);
+        updateNavUI();
+    }
+    showToast('已改名为 ' + trimmed);
+    renderMemberList(); renderRank();
+}
+async function adminEditPassword(name) {
+    const newPass = prompt('为 ' + name + ' 设置新密码：', '123456');
+    if (newPass === null) return;
+    const trimmed = newPass.trim();
+    if (trimmed.length < 4) { showToast('密码至少 4 位'); return; }
+    const users = await getUsers();
+    const u = users.find(x => x.username === name);
+    if (!u) { showToast('成员不存在'); return; }
+    u.password = trimmed;
+    await saveUsers(users);
+    showToast('已修改 ' + name + ' 的密码为 ' + trimmed);
 }
 async function changePassword() {
     const user = await getCurrentUser();
@@ -1573,7 +1656,7 @@ async function renderAdminProblemList() {
 // ============================================================
 async function exportBackup() {
     const data = {
-        version: 4,
+        version: 5,
         exportedAt: Date.now(),
         users: await getUsers(),
         problems: await getProblems(),
