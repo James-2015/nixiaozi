@@ -8,7 +8,1799 @@
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Fira Code',monospace; }
     body { background: radial-gradient(circle at 20% 10%, #0d1526, #05080f 90%); min-height:100vh; color:#e2ecff; }
     .top-nav { background: rgba(12,18,30,0.96); border-bottom:1px solid #24344f; padding:0.6rem 1.5rem; display:flex; align-items:center; gap:1.2rem; position:sticky; top:0; z-index:100; backdrop-filter:blur(10px); }
+    .logo { font-size:1.2rem; font-weight:700; background:linear-gradient(135<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你小子 OJ · 权限区分版</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Fira Code',monospace; }
+    body { background: radial-gradient(circle at 20% 10%, #0d1526, #05080f 90%); min-height:100vh; color:#e2ecff; }
+    .top-nav { background: rgba(12,18,30,0.96); border-bottom:1px solid #24344f; padding:0.6rem 1.5rem; display:flex; align-items:center; gap:1.2rem; position:sticky; top:0; z-index:100; backdrop-filter:blur(10px); }
     .logo { font-size:1.2rem; font-weight:700; background:linear-gradient(135deg,#bdd4ff,#8fb5ff); -webkit-background-clip:text; background-clip:text; color:transparent; cursor:pointer; }
+    .nav-links { display:flex; gap:1rem; margin-left:1rem; }
+    .nav-links a { color:#9ab4e0; text-decoration:none; font-size:0.85rem; padding:0.3rem 0.8rem; border-radius:0.5rem; transition:0.15s; cursor:pointer; }
+    .nav-links a:hover, .nav-links a.active { background:#1a2740; color:#fff; }
+    .nav-right { margin-left:auto; display:flex; align-items:center; gap:0.8rem; }
+    .user-badge { font-size:0.8rem; color:#7ae0b0; background:#1a3a2a; padding:0.25rem 0.8rem; border-radius:1rem; border:1px solid #3a7a5a; }
+    .btn-sm { background:#1a2740; border:1px solid #2c4062; color:#b8d4ff; border-radius:0.5rem; padding:0.35rem 0.8rem; font-size:0.78rem; cursor:pointer; transition:0.12s; }
+    .btn-sm:hover { background:#24365a; }
+    .btn-primary { background:linear-gradient(145deg,#2f5288,#1d3460); border-color:#5a7fc0; color:#fff; font-weight:600; }
+    .btn-primary:hover { background:linear-gradient(145deg,#3a66a0,#234580); }
+    .btn-danger { background:#3a1a24; border-color:#7a3a4a; color:#ff9eb5; }
+    .btn-danger:hover { background:#4d2230; }
+    .btn-success { background:#1a3a2a; border-color:#3a7a5a; color:#7ae0b0; }
+    .btn-success:hover { background:#2a4a3a; }
+    .page { max-width:1400px; margin:1.2rem auto; padding:0 1.5rem; }
+    .page.hidden { display:none; }
+    .card { background:rgba(12,18,30,0.96); border:1px solid #24344f; border-radius:1rem; padding:1.2rem 1.4rem; margin-bottom:1rem; box-shadow:0 20px 40px rgba(0,0,0,0.5); }
+    .card h2 { font-size:1.1rem; color:#bdd4ff; margin-bottom:0.8rem; display:flex; align-items:center; gap:0.5rem; }
+    .card h2 .sub { font-size:0.7rem; color:#6a85b0; font-weight:400; }
+    .auth-container { max-width:420px; margin:4rem auto; }
+    .auth-container .card { padding:2rem; }
+    .auth-tabs { display:flex; gap:0.5rem; margin-bottom:1.2rem; }
+    .auth-tab { flex:1; padding:0.5rem; text-align:center; border-radius:0.6rem; cursor:pointer; font-size:0.85rem; color:#7e93bd; background:#0f1726; border:1px solid #24344f; }
+    .auth-tab.active { background:#2f5288; color:#fff; border-color:#7aa2ff; }
+    .form-group { margin-bottom:0.9rem; }
+    .form-group label { display:block; font-size:0.75rem; color:#7e93bd; margin-bottom:0.3rem; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; background:#0c1220; border:1px solid #2c4062; border-radius:0.5rem; color:#d2e2ff; padding:0.5rem 0.7rem; font-size:0.82rem; outline:none; font-family:'Fira Code',monospace; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#6f9aff; }
+    .form-group textarea { resize:vertical; min-height:80px; }
+    .auth-msg { font-size:0.8rem; text-align:center; margin-top:0.6rem; min-height:1.2rem; }
+    .auth-msg.err { color:#ff9eb5; }
+    .auth-msg.ok { color:#7ae0b0; }
+    .problem-list { display:flex; flex-direction:column; gap:0.6rem; max-height:70vh; overflow-y:auto; padding-right:0.3rem; }
+    .problem-item { display:flex; align-items:center; gap:0.8rem; background:#0b101a; border:1px solid #223049; border-radius:0.7rem; padding:0.7rem 1rem; transition:0.15s; cursor:pointer; }
+    .problem-item:hover { border-color:#5a7fc0; background:#0e1524; }
+    .problem-item .pstatus-icon { font-size:0.95rem; width:1.2rem; text-align:center; flex-shrink:0; }
+    .problem-item .pid { font-size:0.8rem; color:#5a7fc0; font-weight:700; width:3.5rem; flex-shrink:0; }
+    .problem-item .ptitle { font-size:0.9rem; color:#d2e2ff; flex:1; }
+    .problem-item .pdiff { font-size:0.7rem; padding:0.15rem 0.6rem; border-radius:1rem; flex-shrink:0; }
+    .pdiff.easy { background:#1a3a2a; color:#7ae0b0; }
+    .pdiff.medium { background:#3a2a1a; color:#ffcc7a; }
+    .pdiff.hard { background:#3b1f2a; color:#ff9eb5; }
+    .solve-layout { display:flex; gap:1rem; flex-wrap:wrap; }
+    .solve-left { flex:1 1 420px; min-width:300px; }
+    .solve-right { flex:1 1 520px; min-width:300px; display:flex; flex-direction:column; gap:0.8rem; }
+    .editor-wrapper { position:relative; }
+    .code-editor { width:100%; min-height:360px; background:#0b101a; color:#d2e2ff; border:1px solid #223049; border-radius:0.7rem; padding:0.8rem 1rem; font-family:'Fira Code',monospace; font-size:0.8rem; line-height:1.55; resize:vertical; outline:none; tab-size:4; }
+    .code-editor:focus { border-color:#6f9aff; }
+    .editor-hint { position:absolute; top:0.4rem; right:0.6rem; font-size:0.6rem; color:#5f7aa8; background:rgba(11,16,26,0.85); padding:0.15rem 0.5rem; border-radius:0.4rem; border:1px solid #223049; pointer-events:none; }
+    .output-view { background:#0b101a; color:#cde0ff; border:1px solid #223049; border-radius:0.7rem; padding:0.8rem 1rem; font-family:'Fira Code',monospace; font-size:0.78rem; line-height:1.55; white-space:pre-wrap; min-height:160px; max-height:400px; overflow:auto; }
+    .output-view .ok { color:#7ae0b0; } .output-view .err { color:#ff9eb5; } .output-view .info { color:#8aa4d4; } .output-view .warn { color:#ffcc7a; } .output-view .cmd { color:#c792ea; }
+    .solve-actions { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.8rem; }
+    .testcase-row { display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; }
+    .testcase-row .tc-result { font-size:0.75rem; padding:0.2rem 0.6rem; border-radius:0.4rem; }
+    .tc-result.pass { background:#1a3a2a; color:#7ae0b0; } .tc-result.fail { background:#3b1f2a; color:#ff9eb5; } .tc-result.wait { background:#3a2a1a; color:#ffcc7a; }
+    .rank-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    .rank-table th { text-align:left; color:#7e93bd; font-weight:500; padding:0.5rem 0.8rem; border-bottom:1px solid #223049; font-size:0.72rem; }
+    .rank-table td { padding:0.5rem 0.8rem; border-bottom:1px solid #1a2438; color:#cde0ff; }
+    .rank-table tr:hover td { background:#0e1524; }
+    .rank-table .rank-1 { color:#ffd700; font-weight:700; } .rank-table .rank-2 { color:#c0c0c0; font-weight:600; } .rank-table .rank-3 { color:#cd7f32; font-weight:600; }
+    .syntax-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:0.8rem; }
+    .syntax-card { background:#0b101a; border:1px solid #223049; border-radius:0.7rem; padding:0.8rem 1rem; }
+    .syntax-card .orig { font-size:0.82rem; color:#ff9eb5; font-family:'Fira Code',monospace; }
+    .syntax-card .arrow { color:#6a85b0; margin:0 0.4rem; }
+    .syntax-card .mapped { font-size:0.82rem; color:#7ae0b0; font-family:'Fira Code',monospace; }
+    .syntax-card .note { font-size:0.7rem; color:#6a85b0; margin-top:0.3rem; }
+    .admin-layout { display:flex; gap:1rem; flex-wrap:wrap; }
+    .admin-left { flex:1 1 360px; min-width:280px; }
+    .admin-right { flex:1 1 600px; min-width:300px; }
+    .member-item { display:flex; align-items:center; gap:0.6rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.5rem 0.8rem; margin-bottom:0.5rem; flex-wrap:wrap; }
+    .member-item .mname { font-size:0.85rem; color:#d2e2ff; flex:1; min-width:80px; }
+    .member-item .mrole { font-size:0.7rem; padding:0.15rem 0.6rem; border-radius:1rem; }
+    .mrole.admin { background:#3a2a1a; color:#ffcc7a; border:1px solid #7a5a3a; }
+    .mrole.user { background:#1a2740; color:#8aa4d4; border:1px solid #2c4062; }
+    .member-item button { font-size:0.68rem; padding:0.2rem 0.5rem; }
+    .toast { position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%) translateY(100px); background:#1e3458; color:#e0f0ff; padding:0.5rem 1.4rem; border-radius:3rem; border:1px solid #5f8ae0; font-family:'Fira Code',monospace; font-size:0.75rem; opacity:0; transition:0.22s; pointer-events:none; z-index:999; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .empty { text-align:center; color:#5f7aa8; font-size:0.8rem; padding:1.5rem; }
+    .modal-mask { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; display:none; justify-content:center; align-items:center; }
+    .modal-mask.show { display:flex; }
+    .modal { background:#121b2b; border:1px solid #2c4062; border-radius:1rem; padding:1.2rem 1.4rem; max-width:500px; width:90%; max-height:85vh; overflow:auto; }
+    .modal h3 { font-size:1rem; color:#bdd4ff; margin-bottom:0.8rem; }
+    .modal-actions { display:flex; gap:0.6rem; justify-content:flex-end; margin-top:1rem; }
+    .storage-info { position:fixed; bottom:0.5rem; left:0.5rem; font-size:0.65rem; color:#5f7aa8; font-family:'Fira Code',monospace; z-index:50; pointer-events:none; }
+    .two-inputs { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .two-inputs .form-group { flex:1; min-width:120px; }
+    .problem-filter { display:flex; gap:0.5rem; margin-bottom:0.6rem; flex-wrap:wrap; }
+    .problem-filter button { font-size:0.7rem; padding:0.2rem 0.7rem; border-radius:1rem; background:#0f1726; border:1px solid #24344f; color:#8aa4d4; cursor:pointer; }
+    .problem-filter button.active { background:#2f5288; color:#fff; border-color:#7aa2ff; }
+    .perm-badge { font-size:0.65rem; padding:0.1rem 0.5rem; border-radius:0.8rem; margin-left:0.4rem; }
+    .perm-badge.super { background:#3a2a1a; color:#ffcc7a; border:1px solid #7a5a3a; }
+    .perm-badge.admin { background:#1a2740; color:#8aa4d4; border:1px solid #2c4062; }
+    .readonly-tag { font-size:0.65rem; color:#5f7aa8; padding:0.1rem 0.5rem; border-radius:0.8rem; background:#0f1726; border:1px dashed #2c4062; }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="logo" onclick="showPage('home')">🧭 你小子 OJ</div>
+    <div class="nav-links" id="navLinks">
+        <a data-page="home" class="active" onclick="showPage('home')">首页</a>
+        <a data-page="problems" onclick="showPage('problems')">题目</a>
+        <a data-page="rank" onclick="showPage('rank')">排行榜</a>
+        <a data-page="syntax" onclick="showPage('syntax')">语法手册</a>
+        <a data-page="admin" id="adminNav" style="display:none" onclick="showPage('admin')">管理</a>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+</div>
+
+<div class="page" id="page-auth">
+    <div class="auth-container">
+        <div class="card">
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">登录</div>
+                <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">注册</div>
+            </div>
+            <div id="authForm"></div>
+            <div class="auth-msg" id="authMsg"></div>
+            <div style="margin-top:1rem; font-size:0.72rem; color:#6a85b0; text-align:center;">
+                数据保存在浏览器 IndexedDB + localStorage 双层存储<br>
+                默认账号：test / test（普通用户）
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-home">
+    <div class="card">
+        <h2>🏠 欢迎来到你小子 OJ</h2>
+        <p style="font-size:0.85rem;color:#8aa4d4;line-height:1.8;">
+            这是一个以 C++ 为模板创造的「你小子」编程语言在线评测平台。<br>
+            初始内置 <strong style="color:#bdd4ff;">100 道题目</strong>：<strong style="color:#7ae0b0;">33 简单</strong> + <strong style="color:#ffcc7a;">34 中等</strong> + <strong style="color:#ff9eb5;">33 困难</strong>。<br>
+            代码编辑器支持 <strong style="color:#7ae0b0;">Eclipse 风格自动补全</strong>：输入 <code>{</code> 自动补 <code>}</code>，回车智能缩进，Tab 插入 4 空格。<br>
+            已通过的题目会在题目列表前显示 <strong style="color:#7ae0b0;">✅</strong>，尝试未通过显示 <strong style="color:#ffcc7a;">🔸</strong>。<br>
+            题目管理：<strong style="color:#ffcc7a;">超管</strong>可编辑/删除全部题目，<strong style="color:#8aa4d4;">管理员</strong>只能编辑/删除自己出的题目。
+        </p>
+        <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+            <button class="btn-sm btn-primary" onclick="showPage('problems')">开始做题</button>
+            <button class="btn-sm" onclick="showPage('syntax')">查看语法手册</button>
+            <button class="btn-sm" onclick="showPage('rank')">排行榜</button>
+            <button class="btn-sm btn-success" onclick="exportBackup()">📦 导出备份</button>
+            <button class="btn-sm" onclick="importBackup()">📥 导入备份</button>
+        </div>
+    </div>
+    <div class="card">
+        <h2>📊 平台统计 <span class="sub">IndexedDB + localStorage</span></h2>
+        <div id="homeStats" style="display:flex; gap:2rem; flex-wrap:wrap; font-size:0.85rem; color:#8aa4d4;"></div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-problems">
+    <div class="card">
+        <h2>📋 题目列表 <span class="sub">共 <span id="problemTotal">0</span> 题 · 点击开始做题</span></h2>
+        <div class="problem-filter" id="problemFilter">
+            <button class="active" data-filter="all" onclick="setProblemFilter('all')">全部</button>
+            <button data-filter="ac" onclick="setProblemFilter('ac')">✅ 已通过</button>
+            <button data-filter="tried" onclick="setProblemFilter('tried')">🔸 尝试过</button>
+            <button data-filter="todo" onclick="setProblemFilter('todo')">未做</button>
+        </div>
+        <div class="problem-list" id="problemList"></div>
+        <div class="empty" id="emptyProblems">暂无题目</div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-solve">
+    <div class="card" id="solveHeader"></div>
+    <div class="solve-layout">
+        <div class="solve-left">
+            <div class="card">
+                <h2>📝 题目描述</h2>
+                <div id="problemDesc" style="font-size:0.85rem; color:#cde0ff; line-height:1.7; white-space:pre-wrap;"></div>
+                <div id="problemSamples" style="margin-top:0.8rem;"></div>
+            </div>
+        </div>
+        <div class="solve-right">
+            <div class="card">
+                <h2>💻 代码编辑器 <span class="sub">Eclipse 风格 · 使用「你小子」语言</span></h2>
+                <div class="editor-wrapper">
+                    <textarea class="code-editor" id="solveCode" spellcheck="false" placeholder="#include &lt;nixiaozi&gt;&#10;using namespace nixiaozi;&#10;&#10;playgame main() {&#10;    ...&#10;}"></textarea>
+                    <div class="editor-hint">{} () [] "" '' 自动补全 · Enter 智能缩进 · Tab 插入空格</div>
+                </div>
+                <div class="solve-actions">
+                    <button class="btn-sm btn-primary" onclick="runSolve()">▶ 运行</button>
+                    <button class="btn-sm btn-success" onclick="submitSolve()">🏁 提交评测</button>
+                    <button class="btn-sm" onclick="formatSolveCode()">✨ 格式化</button>
+                    <button class="btn-sm" onclick="clearSolveOutput()">🗑 清空输出</button>
+                    <button class="btn-sm" onclick="showPage('problems')">← 返回题目列表</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>📤 运行输出</h2>
+                <div class="output-view" id="solveOutput"></div>
+            </div>
+            <div class="card" id="solveTestcasesCard" style="display:none;">
+                <h2>🧪 评测结果</h2>
+                <div id="solveTestcases"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-rank">
+    <div class="card">
+        <h2>🏆 做题排行榜 <span class="sub">按通过题目数排序</span></h2>
+        <table class="rank-table">
+            <thead><tr><th>排名</th><th>用户名</th><th>通过题目</th><th>提交次数</th><th>AC 率</th></tr></thead>
+            <tbody id="rankBody"></tbody>
+        </table>
+        <div class="empty" id="emptyRank">暂无排行数据</div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-syntax">
+    <div class="card">
+        <h2>📖 你小子语言语法手册 <span class="sub">C++ → 你小子</span></h2>
+        <div class="syntax-grid" id="syntaxGrid"></div>
+        <div style="margin-top:1rem; background:#0b101a; border:1px solid #223049; border-radius:0.7rem; padding:0.8rem 1rem;">
+            <div style="font-size:0.8rem; color:#bdd4ff; margin-bottom:0.5rem;">示例程序：A + B</div>
+            <pre style="font-size:0.78rem; color:#7ae0b0; font-family:'Fira Code',monospace; line-height:1.6; white-space:pre-wrap;">#include &lt;nixiaozi&gt;
+using namespace nixiaozi;
+
+playgame main() {
+    playgame a, b;
+    eat &gt;&gt; a &gt;&gt; b;
+    vomit &lt;&lt; a + b &lt;&lt; endl;
+    return 0;
+}</pre>
+        </div>
+    </div>
+</div>
+
+<div class="page hidden" id="page-admin">
+    <div class="admin-layout">
+        <div class="admin-left">
+            <div class="card">
+                <h2>👥 成员管理 <span class="sub">超管可改用户名 / 密码 / 角色 / 删除</span></h2>
+                <div id="memberList"></div>
+                <div class="empty" id="emptyMembers">暂无成员</div>
+                <div class="card" style="background:#0b101a; border:1px solid #223049; margin-top:0.8rem;">
+                    <h2 style="font-size:0.9rem;">➕ 添加成员（用户名 + 密码）</h2>
+                    <div class="two-inputs">
+                        <div class="form-group"><label>用户名</label><input type="text" id="newMemberName" placeholder="3-16 位字符"></div>
+                        <div class="form-group"><label>密码</label><input type="text" id="newMemberPassword" placeholder="至少 4 位"></div>
+                    </div>
+                    <button class="btn-sm btn-success" onclick="adminAddMember()">+ 添加成员</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>⚙️ 我的账号 <span class="sub">成员自己改密码，无需审批</span></h2>
+                <div class="form-group">
+                    <label>修改自己的密码</label>
+                    <input type="password" id="newPasswordInput" placeholder="新密码（至少 4 位）">
+                </div>
+                <button class="btn-sm btn-primary" onclick="changePassword()">修改密码</button>
+            </div>
+            <div class="card">
+                <h2>💾 数据管理</h2>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn-sm btn-success" onclick="exportBackup()">📦 导出 JSON</button>
+                    <button class="btn-sm" onclick="importBackup()">📥 导入 JSON</button>
+                    <button class="btn-sm btn-danger" onclick="clearAllData()">🗑 清空全部数据</button>
+                </div>
+                <div style="margin-top:0.6rem; font-size:0.7rem; color:#6a85b0;">
+                    数据同时保存在 IndexedDB（主存储）和 localStorage（备份/快速读取）。
+                </div>
+            </div>
+        </div>
+        <div class="admin-right">
+            <div class="card">
+                <h2>📝 题目管理 <span id="problemPermHint" class="perm-badge admin"></span></h2>
+                <div style="margin-bottom:0.8rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn-sm btn-success" onclick="openProblemEditor()">+ 新建题目</button>
+                </div>
+                <div id="adminProblemList" style="max-height:60vh; overflow-y:auto; padding-right:0.3rem;"></div>
+                <div class="empty" id="emptyAdminProblems">暂无题目</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-mask" id="problemModal">
+    <div class="modal">
+        <h3 id="problemModalTitle">新建题目</h3>
+        <div class="form-group"><label>题目标题</label><input type="text" id="editProblemTitle"></div>
+        <div class="form-group"><label>难度</label><select id="editProblemDiff"><option value="easy">简单</option><option value="medium">中等</option><option value="hard">困难</option></select></div>
+        <div class="form-group"><label>题目描述</label><textarea id="editProblemDesc"></textarea></div>
+        <div class="form-group"><label>输入格式</label><textarea id="editProblemInput"></textarea></div>
+        <div class="form-group"><label>输出格式</label><textarea id="editProblemOutput"></textarea></div>
+        <div class="form-group"><label>样例输入</label><textarea id="editProblemSampleIn"></textarea></div>
+        <div class="form-group"><label>样例输出</label><textarea id="editProblemSampleOut"></textarea></div>
+        <div class="form-group"><label>测试数据（每行一组，格式：输入 | 期望输出）</label><textarea id="editProblemTestcases" style="min-height:100px;"></textarea></div>
+        <div class="modal-actions">
+            <button class="btn-sm" onclick="closeProblemModal()">取消</button>
+            <button class="btn-sm btn-primary" onclick="saveProblem()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="storage-info" id="storageInfo"></div>
+
+<script>
+// ============================================================
+// 双层存储：IndexedDB + localStorage
+// ============================================================
+const DB_NAME = 'nixiaozi_oj_db';
+const DB_VERSION = 5;
+let idb = null;
+
+const LS_KEYS = {
+    users: 'nixiaozi_users',
+    problems: 'nixiaozi_problems',
+    submissions: 'nixiaozi_submissions',
+    currentUser: 'nixiaozi_current'
+};
+
+function openIDB() {
+    return new Promise((resolve, reject) => {
+        if (idb) return resolve(idb);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'username' });
+            if (!db.objectStoreNames.contains('problems')) db.createObjectStore('problems', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('submissions')) db.createObjectStore('submissions', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('config')) db.createObjectStore('config');
+        };
+        req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+        req.onerror = (e) => reject(e.target.error);
+    });
+}
+async function idbGetAll(store) {
+    const db = await openIDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+async function idbPut(store, value) {
+    const db = await openIDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+async function idbDelete(store, key) {
+    const db = await openIDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+async function idbClear(store) {
+    const db = await openIDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+function lsGet(key, def = null) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+}
+function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+}
+
+async function saveUsers(users) {
+    await idbClear('users');
+    for (const u of users) await idbPut('users', u);
+    lsSet(LS_KEYS.users, users);
+}
+async function saveProblems(problems) {
+    await idbClear('problems');
+    for (const p of problems) await idbPut('problems', p);
+    lsSet(LS_KEYS.problems, problems);
+}
+async function addSubmission(sub) {
+    await idbPut('submissions', sub);
+    const subs = lsGet(LS_KEYS.submissions, []);
+    subs.push(sub);
+    if (subs.length > 200) subs.splice(0, subs.length - 200);
+    lsSet(LS_KEYS.submissions, subs);
+}
+async function saveCurrentUser(u) {
+    const db = await openIDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('config', 'readwrite');
+        tx.objectStore('config').put(u || null, 'currentUser');
+        tx.oncomplete = () => { lsSet(LS_KEYS.currentUser, u); resolve(); };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+async function getUsers() {
+    try { const list = await idbGetAll('users'); if (list.length > 0) return list; return lsGet(LS_KEYS.users, []); }
+    catch (e) { return lsGet(LS_KEYS.users, []); }
+}
+async function getProblems() {
+    try { const list = await idbGetAll('problems'); if (list.length > 0) return list; return lsGet(LS_KEYS.problems, []); }
+    catch (e) { return lsGet(LS_KEYS.problems, []); }
+}
+async function getSubmissions() {
+    try { const list = await idbGetAll('submissions'); if (list.length > 0) return list; return lsGet(LS_KEYS.submissions, []); }
+    catch (e) { return lsGet(LS_KEYS.submissions, []); }
+}
+async function getCurrentUser() {
+    try {
+        const db = await openIDB();
+        const u = await new Promise((resolve, reject) => {
+            const tx = db.transaction('config', 'readonly');
+            const req = tx.objectStore('config').get('currentUser');
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+        if (u !== undefined && u !== null) return u;
+        return lsGet(LS_KEYS.currentUser, null);
+    } catch (e) { return lsGet(LS_KEYS.currentUser, null); }
+}
+
+// ============================================================
+// 权限判断工具
+// ============================================================
+function isSuperAdmin(user) {
+    return user && user.isSuper === true;
+}
+function isAdminRole(user) {
+    return user && (user.role === 'admin' || user.isSuper === true);
+}
+function canEditProblem(user, problem) {
+    if (!user) return false;
+    if (isSuperAdmin(user)) return true;
+    if (user.role === 'admin') {
+        return problem.author === user.username;
+    }
+    return false;
+}
+function canDeleteProblem(user, problem) {
+    if (!user) return false;
+    if (isSuperAdmin(user)) return true;
+    if (user.role === 'admin') {
+        return problem.author === user.username;
+    }
+    return false;
+}
+
+// ============================================================
+// 生成 100 道初始题目（33 简单 + 34 中等 + 33 困难）
+// ============================================================
+function buildDefaultProblems() {
+    const problems = [];
+    const now = Date.now();
+    let idx = 1;
+    const add = (title, difficulty, description, inputFormat, outputFormat, sampleInput, sampleOutput, testcases) => {
+        problems.push({
+            id: 'p_' + (idx++),
+            title, difficulty, description,
+            inputFormat, outputFormat,
+            sampleInput, sampleOutput,
+            testcases: testcases || [{ input: sampleInput, output: sampleOutput }],
+            author: 'James',
+            createdAt: now, updatedAt: now
+        });
+    };
+
+    // ---------- 简单题 33 ----------
+    add('A + B', 'easy',
+        '输入两个整数 a 和 b，输出 a + b。',
+        '一行两个整数 a, b。', '一个整数，表示 a + b。',
+        '1 2', '3',
+        [
+            { input: '1 2', output: '3' },
+            { input: '10 20', output: '30' },
+            { input: '100 200', output: '300' }
+        ]);
+    add('Hello, 你小子', 'easy',
+        '输出一行 Hello, 你小子!',
+        '无输入。', '输出 Hello, 你小子!',
+        '', 'Hello, 你小子!');
+
+    for (let i = 1; i <= 10; i++) {
+        const a = i * 3 + 5, b = i * 2 + 3;
+        const op = i % 4;
+        let title, desc, ans;
+        if (op === 0) { title = `计算 ${a} + ${b}`; desc = `输出 ${a} + ${b} 的值。`; ans = a + b; }
+        else if (op === 1) { title = `计算 ${a} - ${b}`; desc = `输出 ${a} - ${b} 的值。`; ans = a - b; }
+        else if (op === 2) { title = `计算 ${a} * ${b}`; desc = `输出 ${a} * ${b} 的值。`; ans = a * b; }
+        else { title = `计算 ${a} / ${b} 的整数部分`; desc = `输出 ${a} 除以 ${b} 的整数部分。`; ans = Math.floor(a / b); }
+        add(title, 'easy', desc, '无输入。', '输出计算结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 8; i++) {
+        const a = i * 7 + 1, b = i * 5 + 2, c = i * 3 + 4;
+        let title, ans;
+        if (i % 3 === 0) { title = `求 ${a}, ${b}, ${c} 的最大值`; ans = Math.max(a, b, c); }
+        else if (i % 3 === 1) { title = `求 ${a}, ${b}, ${c} 的最小值`; ans = Math.min(a, b, c); }
+        else { title = `求 ${a} + ${b} + ${c} 的和`; ans = a + b + c; }
+        add(title, 'easy', title + '。', '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 6; i++) {
+        let title, desc, ans;
+        if (i <= 2) {
+            let n = i + 3, fact = 1;
+            for (let k = 2; k <= n; k++) fact *= k;
+            title = `${n}!`; desc = `计算 ${n} 的阶乘（${n}!）。`; ans = fact;
+        } else if (i <= 4) {
+            let n = i + 4, a = 0, b = 1, t;
+            for (let k = 1; k < n; k++) { t = a + b; a = b; b = t; }
+            title = `斐波那契第 ${n} 项`; desc = `输出斐波那契数列第 ${n} 项（从 0 开始）。`; ans = n === 1 ? 0 : b;
+        } else if (i === 5) {
+            let n = 37;
+            title = `判断 ${n} 的奇偶`; desc = `如果 ${n} 是奇数输出 odd，否则输出 even。`; ans = 'odd';
+        } else {
+            let n = 29, isPrime = true;
+            for (let k = 2; k * k <= n; k++) if (n % k === 0) { isPrime = false; break; }
+            title = `判断 ${n} 是否为质数`; desc = `如果 ${n} 是质数输出 yes，否则输出 no。`; ans = isPrime ? 'yes' : 'no';
+        }
+        add(title, 'easy', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    const easyStrs = ['nixiaozi', 'hello', 'world', 'acsl', 'oj', 'code', 'test'];
+    for (let i = 0; i < 7; i++) {
+        const s = easyStrs[i];
+        let title, desc, ans;
+        if (i % 4 === 0) { title = `字符串 "${s}" 的长度`; desc = `输出字符串 "${s}" 的长度。`; ans = s.length; }
+        else if (i % 4 === 1) { title = `反转字符串 "${s}"`; desc = `输出字符串 "${s}" 的反转。`; ans = s.split('').reverse().join(''); }
+        else if (i % 4 === 2) {
+            const rev = s.split('').reverse().join('');
+            title = `判断 "${s}" 是否为回文`; desc = `如果 "${s}" 是回文输出 yes，否则输出 no。`; ans = s === rev ? 'yes' : 'no';
+        } else { title = `字符串 "${s}" 转大写`; desc = `输出字符串 "${s}" 的大写形式。`; ans = s.toUpperCase(); }
+        add(title, 'easy', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    // ---------- 中等题 34 ----------
+    for (let i = 1; i <= 10; i++) {
+        const arr = [];
+        for (let k = 0; k < 5; k++) arr.push(i * 3 + k * 2 + 1);
+        let title, desc, ans;
+        if (i % 3 === 0) { title = `数组 [${arr.join(',')}] 求和`; desc = `输出数组 ${arr.join(', ')} 中所有元素的和。`; ans = arr.reduce((a, b) => a + b, 0); }
+        else if (i % 3 === 1) { const sorted = [...arr].sort((a, b) => a - b); title = `数组 [${arr.join(',')}] 排序`; desc = `将数组 ${arr.join(', ')} 从小到大排序后输出，用空格分隔。`; ans = sorted.join(' '); }
+        else { const uniq = [...new Set(arr)].sort((a, b) => a - b); title = `数组 [${arr.join(',')}] 去重`; desc = `将数组 ${arr.join(', ')} 去重后从小到大输出，用空格分隔。`; ans = uniq.join(' '); }
+        add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    const medStrs = [
+        ['banana', 'a'], ['hello world', 'l'], ['programming', 'm'], ['algorithm', 'i'],
+        ['computer', 'c'], ['science', 'e'], ['browser', 'r'], ['function', 'n'],
+        ['variable', 'a'], ['constant', 't']
+    ];
+    for (let i = 0; i < 10; i++) {
+        const [s, ch] = medStrs[i];
+        let title, desc, ans;
+        if (i % 2 === 0) {
+            let cnt = 0;
+            for (const c of s) if (c === ch) cnt++;
+            title = `统计 "${s}" 中字符 '${ch}' 出现的次数`;
+            desc = `输出字符串 "${s}" 中字符 '${ch}' 出现的次数。`;
+            ans = cnt;
+        } else {
+            title = `将 "${s}" 中的空格替换为下划线`;
+            desc = `将字符串 "${s}" 中的所有空格替换为 '_' 并输出。`;
+            ans = s.replace(/ /g, '_');
+        }
+        add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 7; i++) {
+        const n = i * 17 + 9;
+        let title, desc, ans;
+        if (i % 3 === 0) {
+            const digits = String(n).split('').reduce((a, b) => a + Number(b), 0);
+            title = `求 ${n} 的各位数字之和`;
+            desc = `输出 ${n} 的各位数字之和。`;
+            ans = digits;
+        } else if (i % 3 === 1) {
+            ans = String(n).split('').reverse().join('');
+            title = `反转数字 ${n}`;
+            desc = `将数字 ${n} 的各位反转后输出。`;
+        } else {
+            const sq = n * n;
+            title = `计算 ${n} 的平方`;
+            desc = `输出 ${n} 的平方。`;
+            ans = sq;
+        }
+        add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 7; i++) {
+        let title, desc, ans;
+        if (i <= 3) {
+            const n = i * 10 + 5;
+            ans = n.toString(2);
+            title = `十进制 ${n} 转二进制`;
+            desc = `将十进制数 ${n} 转换为二进制并输出。`;
+        } else if (i <= 5) {
+            const n = i * 15 + 3;
+            ans = n.toString(8);
+            title = `十进制 ${n} 转八进制`;
+            desc = `将十进制数 ${n} 转换为八进制并输出。`;
+        } else {
+            const n = i * 20 + 11;
+            ans = n.toString(16).toUpperCase();
+            title = `十进制 ${n} 转十六进制`;
+            desc = `将十进制数 ${n} 转换为十六进制并输出（大写）。`;
+        }
+        add(title, 'medium', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    // ---------- 困难题 33 ----------
+    for (let i = 1; i <= 6; i++) {
+        const a = i * 12 + 8, b = i * 18 + 6;
+        let title, desc, ans;
+        if (i % 2 === 1) {
+            let x = a, y = b;
+            while (y) { [x, y] = [y, x % y]; }
+            title = `求 ${a} 和 ${b} 的最大公约数`;
+            desc = `输出 ${a} 和 ${b} 的最大公约数。`;
+            ans = x;
+        } else {
+            let x = a, y = b, aa = x, bb = y;
+            while (bb) { [aa, bb] = [bb, aa % bb]; }
+            ans = (a / aa) * b;
+            title = `求 ${a} 和 ${b} 的最小公倍数`;
+            desc = `输出 ${a} 和 ${b} 的最小公倍数。`;
+        }
+        add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 6; i++) {
+        const n = i + 3;
+        let title, desc, ans;
+        if (i % 3 === 0) {
+            let sum = 0; for (let k = 1; k <= n; k++) sum += k * k;
+            title = `计算 1² + 2² + ... + ${n}²`;
+            desc = `输出 1² + 2² + ... + ${n}² 的值。`;
+            ans = sum;
+        } else if (i % 3 === 1) {
+            let sum = 0; for (let k = 1; k <= n; k++) sum += k * k * k;
+            title = `计算 1³ + 2³ + ... + ${n}³`;
+            desc = `输出 1³ + 2³ + ... + ${n}³ 的值。`;
+            ans = sum;
+        } else {
+            let prod = 1; for (let k = 1; k <= n; k++) prod *= k;
+            title = `计算 ${n}! 的末尾零的个数`;
+            desc = `输出 ${n}! 末尾连续零的个数。`;
+            let cnt = 0, t = prod;
+            while (t % 10 === 0) { cnt++; t /= 10; }
+            ans = cnt;
+        }
+        add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 6; i++) {
+        const n = i + 1;
+        let title, desc, ans;
+        if (i % 2 === 1) {
+            let sum = 0;
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (r === c) sum += (r + 1) * (c + 1);
+            title = `计算 ${n}×${n} 矩阵主对角线元素之和`;
+            desc = `矩阵元素 A[r][c] = (r+1)*(c+1)，输出主对角线（r=c）元素之和。`;
+            ans = sum;
+        } else {
+            let sum = 0;
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (r + c === n - 1) sum += (r + 1) * (c + 1);
+            title = `计算 ${n}×${n} 矩阵副对角线元素之和`;
+            desc = `矩阵元素 A[r][c] = (r+1)*(c+1)，输出副对角线（r+c=n-1）元素之和。`;
+            ans = sum;
+        }
+        add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 6; i++) {
+        const n = i * 23 + 7;
+        let title, desc, ans;
+        if (i % 3 === 0) {
+            let t = n, factors = [];
+            for (let k = 2; k * k <= t; k++) while (t % k === 0) { factors.push(k); t /= k; }
+            if (t > 1) factors.push(t);
+            title = `质因数分解 ${n}`;
+            desc = `输出 ${n} 的所有质因数，从小到大，用空格分隔。`;
+            ans = factors.join(' ');
+        } else if (i % 3 === 1) {
+            const s = String(n), r = s.split('').reverse().join('');
+            title = `判断 ${n} 是否为回文数`;
+            desc = `如果 ${n} 是回文数输出 yes，否则输出 no。`;
+            ans = s === r ? 'yes' : 'no';
+        } else {
+            const cnt = String(n).replace(/0/g, '').length;
+            title = `统计 ${n} 的非零数字个数`;
+            desc = `输出 ${n} 中非零数字的个数。`;
+            ans = cnt;
+        }
+        add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    for (let i = 1; i <= 9; i++) {
+        let title, desc, ans;
+        if (i <= 3) {
+            const n = i + 2, k = 2;
+            let c = 1;
+            for (let j = 1; j <= k; j++) c = c * (n - j + 1) / j;
+            title = `计算 C(${n}, ${k})`;
+            desc = `输出组合数 C(${n}, ${k}) 的值。`;
+            ans = Math.round(c);
+        } else if (i <= 6) {
+            const n = i * 2;
+            let ways = 1;
+            for (let j = 2; j <= n; j++) ways *= j;
+            title = `计算 ${n}!`;
+            desc = `输出 ${n} 的阶乘。`;
+            ans = ways;
+        } else {
+            const n = i + 1;
+            let fib = [0, 1];
+            for (let j = 2; j <= n; j++) fib[j] = fib[j - 1] + fib[j - 2];
+            title = `斐波那契第 ${n} 项（大数）`;
+            desc = `输出斐波那契数列第 ${n} 项。`;
+            ans = fib[n];
+        }
+        add(title, 'hard', desc, '无输入。', '输出结果。', '', '' + ans);
+    }
+
+    // 补齐/裁剪到 100（33/34/33）
+    let extra = 1;
+    while (problems.filter(p => p.difficulty === 'easy').length < 33) {
+        const a = 100 + extra, b = 200 + extra;
+        add(`计算 ${a} + ${b}`, 'easy', `输出 ${a} + ${b} 的值。`, '无输入。', '输出结果。', '', '' + (a + b));
+        extra++;
+    }
+    extra = 1;
+    while (problems.filter(p => p.difficulty === 'medium').length < 34) {
+        const n = 10 + extra;
+        add(`计算 ${n} 的各位数字之和`, 'medium', `输出 ${n} 的各位数字之和。`, '无输入。', '输出结果。', '', '' + String(n).split('').reduce((a, b) => a + Number(b), 0));
+        extra++;
+    }
+    extra = 1;
+    while (problems.filter(p => p.difficulty === 'hard').length < 33) {
+        const n = 5 + extra;
+        let sum = 0; for (let k = 1; k <= n; k++) sum += k * k;
+        add(`计算 1² + 2² + ... + ${n}²`, 'hard', `输出 1² + 2² + ... + ${n}² 的值。`, '无输入。', '输出结果。', '', '' + sum);
+        extra++;
+    }
+    return problems.slice(0, 100);
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+async function initDataIfNeeded() {
+    const lsUsers = lsGet(LS_KEYS.users, null);
+    const lsProblems = lsGet(LS_KEYS.problems, null);
+    const lsSubs = lsGet(LS_KEYS.submissions, null);
+
+    const idbUsers = await idbGetAll('users').catch(() => []);
+    if (idbUsers.length === 0 && lsUsers && lsUsers.length > 0) await saveUsers(lsUsers);
+    const idbProblems = await idbGetAll('problems').catch(() => []);
+    if (idbProblems.length === 0 && lsProblems && lsProblems.length > 0) await saveProblems(lsProblems);
+    const idbSubs = await idbGetAll('submissions').catch(() => []);
+    if (idbSubs.length === 0 && lsSubs && lsSubs.length > 0) {
+        for (const s of lsSubs) await idbPut('submissions', s);
+    }
+
+    let users = await getUsers();
+    let changed = false;
+    if (!users.find(u => u.username === 'James')) {
+        users.push({ username: 'James', password: 'James', role: 'admin', isSuper: true, createdAt: Date.now() });
+        changed = true;
+    }
+    if (!users.find(u => u.username === 'Admin')) {
+        users.push({ username: 'Admin', password: 'Admin', role: 'admin', isSuper: false, createdAt: Date.now() });
+        changed = true;
+    }
+    if (!users.find(u => u.username === 'test')) {
+        users.push({ username: 'test', password: 'test', role: 'user', isSuper: false, createdAt: Date.now() });
+        changed = true;
+    }
+    if (changed) await saveUsers(users);
+
+    let problems = await getProblems();
+    const existingIds = new Set(problems.map(p => p.id));
+    let needRebuild = false;
+    if (problems.length < 100) needRebuild = true;
+    else {
+        for (let i = 1; i <= 100; i++) {
+            if (!existingIds.has('p_' + i)) { needRebuild = true; break; }
+        }
+    }
+    if (!needRebuild) {
+        const easy = problems.filter(p => p.difficulty === 'easy').length;
+        const medium = problems.filter(p => p.difficulty === 'medium').length;
+        const hard = problems.filter(p => p.difficulty === 'hard').length;
+        if (easy !== 33 || medium !== 34 || hard !== 33) needRebuild = true;
+    }
+    if (needRebuild) {
+        const userProblems = problems.filter(p => {
+            const m = /^p_(\d+)$/.exec(p.id);
+            if (!m) return true;
+            const n = parseInt(m[1], 10);
+            return n > 100;
+        });
+        const defaults = buildDefaultProblems();
+        const merged = [...defaults, ...userProblems];
+        await saveProblems(merged);
+    }
+}
+
+// ============================================================
+// 工具
+// ============================================================
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window._toastT);
+    window._toastT = setTimeout(() => t.classList.remove('show'), 2000);
+}
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function updateStorageInfo() {
+    const el = document.getElementById('storageInfo');
+    try {
+        const est = await navigator.storage.estimate();
+        const used = (est.usage / 1024 / 1024).toFixed(2);
+        const quota = (est.quota / 1024 / 1024).toFixed(1);
+        el.textContent = `💾 IndexedDB+localStorage · 已用 ${used}MB / ${quota}MB`;
+    } catch (e) {
+        el.textContent = '💾 IndexedDB+localStorage 双层存储';
+    }
+}
+
+// ============================================================
+// 语法映射
+// ============================================================
+const SYNTAX_MAP = [
+    { orig: '#include <iostream>', mapped: '#include <nixiaozi>', note: '头文件替换' },
+    { orig: 'using namespace std;', mapped: 'using namespace nixiaozi;', note: '命名空间替换' },
+    { orig: 'int / long', mapped: 'playgame', note: '整型' },
+    { orig: 'float', mapped: 'goto8pieces', note: '单精度浮点' },
+    { orig: 'double', mapped: 'goto18pieces', note: '双精度浮点' },
+    { orig: 'char', mapped: 'closeyoursweetmouth', note: '字符' },
+    { orig: 'string', mapped: 'Knixiaozi', note: '字符串' },
+    { orig: 'long long', mapped: 'playslope2', note: '长整型' },
+    { orig: 'stack', mapped: 'box', note: '栈' },
+    { orig: 'queue', mapped: 'line', note: '队列' },
+    { orig: 'deque', mapped: 'tube', note: '双端队列' },
+    { orig: 'vector', mapped: 'elements', note: '动态数组' },
+    { orig: 'map', mapped: 'paper', note: '映射' },
+    { orig: 'pair', mapped: 'pear', note: '对' },
+    { orig: 'sort', mapped: 'catmario', note: '排序' },
+    { orig: 'bool', mapped: 'binary', note: '布尔' },
+    { orig: 'if', mapped: 'if', note: '条件（不变）' },
+    { orig: 'for', mapped: 'fox', note: '循环' },
+    { orig: 'while', mapped: 'when', note: '循环' },
+    { orig: 'cin', mapped: 'eat', note: '输入' },
+    { orig: 'cout', mapped: 'vomit', note: '输出' }
+];
+
+// ============================================================
+// 页面切换
+// ============================================================
+const PAGES = ['auth','home','problems','solve','rank','syntax','admin'];
+function showPage(name) {
+    PAGES.forEach(p => {
+        const el = document.getElementById('page-' + p);
+        if (el) el.classList.toggle('hidden', p !== name);
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', a.dataset.page === name);
+    });
+    if (name === 'home') renderHomeStats();
+    if (name === 'problems') renderProblems();
+    if (name === 'rank') renderRank();
+    if (name === 'syntax') renderSyntax();
+    if (name === 'admin') renderAdmin();
+}
+
+// ============================================================
+// 认证
+// ============================================================
+let authMode = 'login';
+function switchAuthTab(mode) {
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+    renderAuthForm();
+    document.getElementById('authMsg').textContent = '';
+}
+function renderAuthForm() {
+    const el = document.getElementById('authForm');
+    if (authMode === 'login') {
+        el.innerHTML = `
+            <div class="form-group"><label>用户名</label><input type="text" id="loginUser" placeholder="请输入用户名"></div>
+            <div class="form-group"><label>密码</label><input type="password" id="loginPass" placeholder="请输入密码"></div>
+            <button class="btn-sm btn-primary" style="width:100%; padding:0.6rem;" onclick="doLogin()">登录</button>`;
+    } else {
+        el.innerHTML = `
+            <div class="form-group"><label>用户名</label><input type="text" id="regUser" placeholder="3-16 位字符"></div>
+            <div class="form-group"><label>密码</label><input type="password" id="regPass" placeholder="至少 4 位"></div>
+            <div class="form-group"><label>确认密码</label><input type="password" id="regPass2" placeholder="再次输入密码"></div>
+            <button class="btn-sm btn-success" style="width:100%; padding:0.6rem;" onclick="doRegister()">注册</button>`;
+    }
+}
+async function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const msg = document.getElementById('authMsg');
+    if (!u || !p) { msg.textContent = '请输入用户名和密码'; msg.className = 'auth-msg err'; return; }
+    const users = await getUsers();
+    const user = users.find(x => x.username === u && x.password === p);
+    if (!user) { msg.textContent = '用户名或密码错误'; msg.className = 'auth-msg err'; return; }
+    await saveCurrentUser(user);
+    msg.textContent = '登录成功！'; msg.className = 'auth-msg ok';
+    setTimeout(() => {
+        updateNavUI();
+        showPage('home');
+        showToast('欢迎回来，' + user.username);
+    }, 300);
+}
+async function doRegister() {
+    const u = document.getElementById('regUser').value.trim();
+    const p = document.getElementById('regPass').value;
+    const p2 = document.getElementById('regPass2').value;
+    const msg = document.getElementById('authMsg');
+    if (u.length < 3 || u.length > 16) { msg.textContent = '用户名长度需 3-16 位'; msg.className = 'auth-msg err'; return; }
+    if (p.length < 4) { msg.textContent = '密码至少 4 位'; msg.className = 'auth-msg err'; return; }
+    if (p !== p2) { msg.textContent = '两次密码不一致'; msg.className = 'auth-msg err'; return; }
+    const users = await getUsers();
+    if (users.find(x => x.username === u)) { msg.textContent = '用户名已存在'; msg.className = 'auth-msg err'; return; }
+    users.push({ username: u, password: p, role: 'user', isSuper: false, createdAt: Date.now() });
+    await saveUsers(users);
+    msg.textContent = '注册成功！请登录'; msg.className = 'auth-msg ok';
+    switchAuthTab('login');
+    document.getElementById('loginUser').value = u;
+}
+async function doLogout() {
+    await saveCurrentUser(null);
+    updateNavUI();
+    showPage('auth');
+    showToast('已退出登录');
+}
+async function updateNavUI() {
+    const user = await getCurrentUser();
+    const right = document.getElementById('navRight');
+    if (user) {
+        const roleText = user.isSuper ? '超级管理员' : (user.role === 'admin' ? '管理员' : '普通成员');
+        right.innerHTML = `
+            <span class="user-badge">${escapeHtml(user.username)} · ${roleText}</span>
+            <button class="btn-sm" onclick="doLogout()">退出</button>`;
+        document.getElementById('adminNav').style.display = (user.role === 'admin' || user.isSuper) ? 'inline-block' : 'none';
+    } else {
+        right.innerHTML = `<button class="btn-sm btn-primary" onclick="showPage('auth')">登录 / 注册</button>`;
+        document.getElementById('adminNav').style.display = 'none';
+    }
+}
+
+// ============================================================
+// 首页统计
+// ============================================================
+async function renderHomeStats() {
+    const users = await getUsers();
+    const problems = await getProblems();
+    const subs = await getSubmissions();
+    const easy = problems.filter(p => p.difficulty === 'easy').length;
+    const medium = problems.filter(p => p.difficulty === 'medium').length;
+    const hard = problems.filter(p => p.difficulty === 'hard').length;
+    document.getElementById('homeStats').innerHTML = `
+        <div>👥 用户数：<strong style="color:#bdd4ff">${users.length}</strong></div>
+        <div>📋 题目数：<strong style="color:#bdd4ff">${problems.length}</strong>（简单 ${easy} · 中等 ${medium} · 困难 ${hard}）</div>
+        <div>📨 提交数：<strong style="color:#bdd4ff">${subs.length}</strong></div>
+        <div>💾 存储：<strong style="color:#7ae0b0">IndexedDB + localStorage</strong></div>`;
+    updateStorageInfo();
+}
+
+// ============================================================
+// 题目列表（带已过打勾）
+// ============================================================
+let problemFilter = 'all';
+
+function setProblemFilter(f) {
+    problemFilter = f;
+    document.querySelectorAll('#problemFilter button').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === f);
+    });
+    renderProblems();
+}
+
+async function renderProblems() {
+    const problems = await getProblems();
+    const user = await getCurrentUser();
+    const subs = await getSubmissions();
+
+    const acSet = new Set();
+    const triedSet = new Set();
+    if (user) {
+        subs.filter(s => s.username === user.username).forEach(s => {
+            triedSet.add(s.problemId);
+            if (s.ac) acSet.add(s.problemId);
+        });
+    }
+
+    let filtered = problems;
+    if (problemFilter === 'ac') filtered = problems.filter(p => acSet.has(p.id));
+    else if (problemFilter === 'tried') filtered = problems.filter(p => triedSet.has(p.id) && !acSet.has(p.id));
+    else if (problemFilter === 'todo') filtered = problems.filter(p => !triedSet.has(p.id));
+
+    const list = document.getElementById('problemList');
+    const empty = document.getElementById('emptyProblems');
+    const totalEl = document.getElementById('problemTotal');
+    if (totalEl) totalEl.textContent = problems.length;
+
+    if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.textContent = problemFilter === 'all' ? '暂无题目' : '没有符合条件的题目';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+
+    list.innerHTML = filtered.map(p => {
+        const idx = problems.indexOf(p) + 1;
+        let statusIcon = '';
+        if (user) {
+            if (acSet.has(p.id)) statusIcon = '<span class="pstatus-icon" style="color:#7ae0b0;" title="已通过">✅</span>';
+            else if (triedSet.has(p.id)) statusIcon = '<span class="pstatus-icon" style="color:#ffcc7a;" title="尝试过">🔸</span>';
+            else statusIcon = '<span class="pstatus-icon" style="color:#3a4a5a;" title="未做">○</span>';
+        } else {
+            statusIcon = '<span class="pstatus-icon" style="color:#3a4a5a;" title="未登录">○</span>';
+        }
+        return `
+        <div class="problem-item" onclick="openSolve('${p.id}')">
+            ${statusIcon}
+            <div class="pid">#${idx}</div>
+            <div class="ptitle">${escapeHtml(p.title)}</div>
+            <div class="pdiff ${p.difficulty}">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</div>
+        </div>`;
+    }).join('');
+}
+
+// ============================================================
+// 做题
+// ============================================================
+let currentProblem = null;
+async function openSolve(problemId) {
+    const problems = await getProblems();
+    const p = problems.find(x => x.id === problemId);
+    if (!p) { showToast('题目不存在'); return; }
+    currentProblem = p;
+
+    const user = await getCurrentUser();
+    let acBadge = '';
+    if (user) {
+        const subs = await getSubmissions();
+        const ac = subs.some(s => s.username === user.username && s.problemId === problemId && s.ac);
+        if (ac) acBadge = '<span style="color:#7ae0b0; font-size:0.85rem; margin-left:0.5rem;" title="已通过">✅ 已通过</span>';
+    }
+
+    document.getElementById('solveHeader').innerHTML = `
+        <h2>📝 ${escapeHtml(p.title)} <span class="pdiff ${p.difficulty}" style="font-size:0.7rem; margin-left:0.5rem;">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</span>${acBadge}</h2>`;
+    document.getElementById('problemDesc').textContent = p.description || '（无描述）';
+    document.getElementById('problemSamples').innerHTML = `
+        <div style="margin-top:0.8rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.6rem 0.8rem;">
+            <div style="font-size:0.7rem; color:#7e93bd; margin-bottom:0.3rem;">样例输入</div>
+            <pre style="font-size:0.78rem; color:#cde0ff; font-family:'Fira Code',monospace; margin:0; white-space:pre-wrap;">${escapeHtml(p.sampleInput || '')}</pre>
+        </div>
+        <div style="margin-top:0.5rem; background:#0b101a; border:1px solid #223049; border-radius:0.6rem; padding:0.6rem 0.8rem;">
+            <div style="font-size:0.7rem; color:#7e93bd; margin-bottom:0.3rem;">样例输出</div>
+            <pre style="font-size:0.78rem; color:#cde0ff; font-family:'Fira Code',monospace; margin:0; white-space:pre-wrap;">${escapeHtml(p.sampleOutput || '')}</pre>
+        </div>`;
+    document.getElementById('solveCode').value = p.starterCode || '#include <nixiaozi>\nusing namespace nixiaozi;\n\nplaygame main() {\n    playgame a, b;\n    eat >> a >> b;\n    vomit << a + b << endl;\n    return 0;\n}';
+    document.getElementById('solveOutput').innerHTML = '';
+    document.getElementById('solveTestcasesCard').style.display = 'none';
+    showPage('solve');
+}
+
+function convertToCpp(code) {
+    let s = code;
+    const rules = [
+        [/#include\s*<nixiaozi>/g, '#include <iostream>'],
+        [/using\s+namespace\s+nixiaozi\s*;/g, 'using namespace std;'],
+        [/\bplaygame\b/g, 'int'],
+        [/\bgoto8pieces\b/g, 'float'],
+        [/\bgoto18pieces\b/g, 'double'],
+        [/\bcloseyoursweetmouth\b/g, 'char'],
+        [/\bKnixiaozi\b/g, 'string'],
+        [/\bplayslope2\b/g, 'long long'],
+        [/\bbox\b/g, 'stack'],
+        [/\bline\b/g, 'queue'],
+        [/\btube\b/g, 'deque'],
+        [/\belements\b/g, 'vector'],
+        [/\bpaper\b/g, 'map'],
+        [/\bpear\b/g, 'pair'],
+        [/\bcatmario\b/g, 'sort'],
+        [/\bbinary\b/g, 'bool'],
+        [/\bfox\b/g, 'for'],
+        [/\bwhen\b/g, 'while'],
+        [/\beat\b/g, 'cin'],
+        [/\bvomit\b/g, 'cout']
+    ];
+    rules.forEach(([re, rep]) => { s = s.replace(re, rep); });
+    return s;
+}
+
+function appendSolveLine(text, cls) {
+    const output = document.getElementById('solveOutput');
+    const span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = text;
+    output.appendChild(span);
+    output.scrollTop = output.scrollHeight;
+}
+function clearSolveOutput() { document.getElementById('solveOutput').innerHTML = ''; }
+function formatSolveCode() {
+    const el = document.getElementById('solveCode');
+    const lines = el.value.split('\n');
+    let level = 0; const out = [];
+    for (let raw of lines) {
+        const trimmed = raw.trim();
+        if (!trimmed) { out.push(''); continue; }
+        if (/^[}\)]/.test(trimmed)) level = Math.max(0, level - 1);
+        out.push('    '.repeat(level) + trimmed);
+        if (/[{\(\[]\s*$/.test(trimmed)) level++;
+    }
+    el.value = out.join('\n');
+    showToast('✨ 已格式化');
+}
+
+// ============================================================
+// Eclipse 风格编辑器
+// ============================================================
+const PAIRS = { '{': '}', '(': ')', '[': ']', '"': '"', "'": "'", '`': '`' };
+const CLOSERS = new Set(['}', ')', ']', '"', "'", '`']);
+const INDENT = '    ';
+
+function getIndentOfLine(line) {
+    const m = line.match(/^(\s*)/);
+    return m ? m[1] : '';
+}
+
+function editorKeyDown(e) {
+    const el = document.getElementById('solveCode');
+    const value = el.value;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+
+    if (e.key === 'Tab') {
+        e.preventDefault();
+        if (start !== end) {
+            const before = value.slice(0, start);
+            const selected = value.slice(start, end);
+            const after = value.slice(end);
+            const lines = selected.split('\n');
+            const newLines = lines.map(l => INDENT + l);
+            const newSelected = newLines.join('\n');
+            el.value = before + newSelected + after;
+            el.selectionStart = start;
+            el.selectionEnd = start + newSelected.length;
+        } else {
+            el.value = value.slice(0, start) + INDENT + value.slice(end);
+            el.selectionStart = el.selectionEnd = start + INDENT.length;
+        }
+        return;
+    }
+
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+        const currentLine = value.slice(lineStart, start);
+        const indent = getIndentOfLine(currentLine);
+        const trimmedLine = currentLine.trim();
+        const needIndent = /[{\(\[]\s*$/.test(trimmedLine) && !/^\s*[}\)\]]/.test(trimmedLine);
+        const newIndent = needIndent ? indent + INDENT : indent;
+        const charBefore = value[start - 1];
+        const charAfter = value[start];
+
+        if (PAIRS[charBefore] && charAfter === PAIRS[charBefore] && start === end) {
+            const insert = '\n' + newIndent;
+            el.value = value.slice(0, start) + insert + '\n' + indent + value.slice(end);
+            el.selectionStart = el.selectionEnd = start + insert.length;
+            return;
+        }
+
+        const insert = '\n' + newIndent;
+        el.value = value.slice(0, start) + insert + value.slice(end);
+        el.selectionStart = el.selectionEnd = start + insert.length;
+        return;
+    }
+
+    if (PAIRS[e.key]) {
+        if (e.key === '"' || e.key === "'" || e.key === '`') {
+            if (value[start - 1] === e.key) return;
+        }
+        e.preventDefault();
+        const closing = PAIRS[e.key];
+        if (start !== end) {
+            const selected = value.slice(start, end);
+            const wrapped = e.key + selected + closing;
+            el.value = value.slice(0, start) + wrapped + value.slice(end);
+            el.selectionStart = start + 1;
+            el.selectionEnd = start + 1 + selected.length;
+            return;
+        }
+        el.value = value.slice(0, start) + e.key + closing + value.slice(end);
+        el.selectionStart = el.selectionEnd = start + 1;
+        return;
+    }
+
+    if (CLOSERS.has(e.key)) {
+        if (value[start] === e.key) {
+            e.preventDefault();
+            el.selectionStart = el.selectionEnd = start + 1;
+            return;
+        }
+    }
+
+    if (e.key === 'Backspace' && start === end && start > 0) {
+        const before = value[start - 1];
+        const after = value[start];
+        if (PAIRS[before] && after === PAIRS[before]) {
+            e.preventDefault();
+            el.value = value.slice(0, start - 1) + value.slice(start + 1);
+            el.selectionStart = el.selectionEnd = start - 1;
+            return;
+        }
+    }
+}
+
+document.getElementById('solveCode').addEventListener('keydown', editorKeyDown);
+
+// ============================================================
+// 运行 / 提交
+// ============================================================
+async function runSolve() {
+    const code = document.getElementById('solveCode').value;
+    if (!code.trim()) { showToast('代码为空'); return; }
+    const output = document.getElementById('solveOutput');
+    output.innerHTML = '';
+    appendSolveLine('▶ 转换为 C++ 并提交到 Judge0...\n', 'info');
+    const cppCode = convertToCpp(code);
+    appendSolveLine('--- 转换后的 C++ 代码 ---\n', 'info');
+    appendSolveLine(cppCode + '\n', 'cmd');
+    try {
+        const token = await judgeCreate(cppCode, '1 2');
+        appendSolveLine('提交成功，token: ' + token + '\n', 'info');
+        const result = await judgePollSingle(token);
+        displayJudgeResult(result);
+    } catch (e) {
+        appendSolveLine('\n[运行异常] ' + e.message, 'err');
+    }
+}
+
+async function submitSolve() {
+    const user = await getCurrentUser();
+    if (!user) { showToast('请先登录'); showPage('auth'); return; }
+    const code = document.getElementById('solveCode').value;
+    if (!code.trim()) { showToast('代码为空'); return; }
+    if (!currentProblem) { showToast('未选择题目'); return; }
+    const testcases = currentProblem.testcases || [];
+    if (testcases.length === 0) { showToast('该题目暂无测试数据'); return; }
+
+    const tcCard = document.getElementById('solveTestcasesCard');
+    const tcEl = document.getElementById('solveTestcases');
+    tcCard.style.display = 'block';
+    tcEl.innerHTML = testcases.map((t, i) => `
+        <div class="testcase-row" id="tc-row-${i}">
+            <span style="font-size:0.75rem; color:#7e93bd; width:3rem;">#${i + 1}</span>
+            <span class="tc-result wait" id="tc-res-${i}">等待</span>
+            <span style="font-size:0.72rem; color:#6a85b0;" id="tc-detail-${i}"></span>
+        </div>`).join('');
+
+    const cppCode = convertToCpp(code);
+    const t0 = performance.now();
+    let passed = 0;
+
+    try {
+        const submissions = testcases.map(t => ({
+            source_code: cppCode, language_id: 105, stdin: t.input || ''
+        }));
+        const tokens = await judgeCreateBatch(submissions);
+        const results = await judgePollBatch(tokens);
+
+        for (let i = 0; i < testcases.length; i++) {
+            const res = results[i];
+            const resEl = document.getElementById('tc-res-' + i);
+            const detEl = document.getElementById('tc-detail-' + i);
+            if (!res) { resEl.textContent = '无结果'; resEl.className = 'tc-result fail'; continue; }
+            if (res.status && res.status.id === 6) {
+                resEl.textContent = '编译错误'; resEl.className = 'tc-result fail';
+                detEl.textContent = (res.compile_output || '').substring(0, 60);
+                continue;
+            }
+            const actual = (res.stdout || '').trim();
+            const expected = (testcases[i].output || '').trim();
+            const ok = normalize(actual) === normalize(expected);
+            resEl.textContent = ok ? '通过' : '失败';
+            resEl.className = 'tc-result ' + (ok ? 'pass' : 'fail');
+            detEl.textContent = ok ? '' : `期望: ${expected.substring(0, 40)} 实际: ${actual.substring(0, 40)}`;
+            if (ok) passed++;
+        }
+
+        const ms = Math.round(performance.now() - t0);
+        showToast(`评测完成：${passed}/${testcases.length} 通过（${ms}ms）`);
+        if (passed === testcases.length) appendSolveLine(`\n✅ 全部通过！（${ms}ms）`, 'ok');
+        else appendSolveLine(`\n❌ ${passed}/${testcases.length} 通过（${ms}ms）`, 'err');
+
+        await addSubmission({
+            username: user.username,
+            problemId: currentProblem.id,
+            passed: passed,
+            total: testcases.length,
+            ac: passed === testcases.length,
+            time: Date.now()
+        });
+
+        if (passed === testcases.length) {
+            const badge = document.createElement('span');
+            badge.style.cssText = 'color:#7ae0b0; font-size:0.85rem; margin-left:0.5rem;';
+            badge.textContent = '✅ 已通过';
+            document.getElementById('solveHeader').querySelector('h2').appendChild(badge);
+        }
+    } catch (e) {
+        showToast('评测异常：' + e.message);
+        appendSolveLine('\n[评测异常] ' + e.message, 'err');
+    }
+}
+
+function normalize(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
+
+// ============================================================
+// Judge0 API
+// ============================================================
+const JUDGE0_BASE = 'https://ce.judge0.com';
+async function judgeCreate(code, stdin) {
+    const resp = await fetch(`${JUDGE0_BASE}/submissions?base64_encoded=false&wait=false`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source_code: code, language_id: 105, stdin: stdin || '' })
+    });
+    if (!resp.ok) throw new Error('提交失败 HTTP ' + resp.status);
+    return (await resp.json()).token;
+}
+async function judgeCreateBatch(submissions) {
+    const resp = await fetch(`${JUDGE0_BASE}/submissions/batch?base64_encoded=false`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ submissions })
+    });
+    if (!resp.ok) throw new Error('批量提交失败 HTTP ' + resp.status);
+    return (await resp.json()).map(item => item.token);
+}
+async function judgePollSingle(token, maxTries = 40) {
+    let delay = 50;
+    for (let i = 0; i < maxTries; i++) {
+        await sleep(delay);
+        const resp = await fetch(`${JUDGE0_BASE}/submissions/${token}?base64_encoded=false`);
+        const data = await resp.json();
+        if (data.status && data.status.id >= 3) return data;
+        delay = Math.min(delay * 1.4, 800);
+    }
+    throw new Error('轮询超时');
+}
+async function judgePollBatch(tokens, maxTries = 40) {
+    const tokensStr = tokens.join(',');
+    let delay = 100;
+    for (let i = 0; i < maxTries; i++) {
+        await sleep(delay);
+        const resp = await fetch(`${JUDGE0_BASE}/submissions/batch?tokens=${tokensStr}&base64_encoded=false`);
+        const data = await resp.json();
+        const subs = data.submissions || [];
+        if (subs.every(s => s.status && s.status.id >= 3) && subs.length === tokens.length) {
+            const map = {}; subs.forEach(s => { map[s.token] = s; });
+            return tokens.map(t => map[t] || null);
+        }
+        delay = Math.min(delay * 1.3, 1000);
+    }
+    throw new Error('批量轮询超时');
+}
+function displayJudgeResult(data) {
+    const status = data.status || {};
+    const desc = status.description || '未知状态';
+    if (status.id === 3) appendSolveLine('\n✅ ' + desc + '\n', 'ok');
+    else if (status.id === 6) appendSolveLine('\n❌ ' + desc + '\n', 'err');
+    else appendSolveLine('\n⚠️ ' + desc + '\n', 'err');
+    if (data.compile_output) { appendSolveLine('--- 编译输出 ---\n', 'info'); appendSolveLine(data.compile_output); }
+    if (data.stdout) { appendSolveLine('--- 标准输出 ---\n', 'info'); appendSolveLine(data.stdout); }
+    if (data.stderr) { appendSolveLine('--- 标准错误 ---\n', 'info'); appendSolveLine(data.stderr, 'err'); }
+}
+
+// ============================================================
+// 排行榜
+// ============================================================
+async function renderRank() {
+    const users = await getUsers();
+    const subs = await getSubmissions();
+    const body = document.getElementById('rankBody');
+    const empty = document.getElementById('emptyRank');
+    if (users.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    const stats = users.map(u => {
+        const userSubs = subs.filter(s => s.username === u.username);
+        const acSet = new Set();
+        userSubs.forEach(s => { if (s.ac) acSet.add(s.problemId); });
+        const acCount = acSet.size;
+        const totalSubs = userSubs.length;
+        return { username: u.username, role: u.role, isSuper: u.isSuper, acCount, totalSubs, acRate: totalSubs > 0 ? Math.round(acCount / totalSubs * 100) : 0 };
+    });
+    stats.sort((a, b) => b.acCount !== a.acCount ? b.acCount - a.acCount : a.totalSubs - b.totalSubs);
+
+    body.innerHTML = stats.map((s, idx) => {
+        const rankCls = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+        const roleTag = s.isSuper ? '👑 超管' : (s.role === 'admin' ? '🛡 管理员' : '');
+        return `<tr>
+            <td class="${rankCls}">${idx + 1}</td>
+            <td>${escapeHtml(s.username)} ${roleTag}</td>
+            <td>${s.acCount}</td>
+            <td>${s.totalSubs}</td>
+            <td>${s.acRate}%</td>
+        </tr>`;
+    }).join('');
+}
+
+// ============================================================
+// 语法手册
+// ============================================================
+function renderSyntax() {
+    document.getElementById('syntaxGrid').innerHTML = SYNTAX_MAP.map(item => `
+        <div class="syntax-card">
+            <div class="orig">${escapeHtml(item.orig)}</div>
+            <div class="arrow">→</div>
+            <div class="mapped">${escapeHtml(item.mapped)}</div>
+            <div class="note">${escapeHtml(item.note)}</div>
+        </div>`).join('');
+}
+
+// ============================================================
+// 管理面板
+// ============================================================
+async function renderAdmin() {
+    const user = await getCurrentUser();
+    if (!user || (user.role !== 'admin' && !user.isSuper)) { showToast('无权限访问管理面板'); showPage('home'); return; }
+    const hint = document.getElementById('problemPermHint');
+    if (isSuperAdmin(user)) {
+        hint.textContent = '👑 超级管理员：可编辑/删除全部题目';
+        hint.className = 'perm-badge super';
+    } else {
+        hint.textContent = '🛡 管理员：只能编辑/删除自己出的题目';
+        hint.className = 'perm-badge admin';
+    }
+    renderMemberList();
+    renderAdminProblemList();
+}
+async function renderMemberList() {
+    const users = await getUsers();
+    const current = await getCurrentUser();
+    const el = document.getElementById('memberList');
+    const empty = document.getElementById('emptyMembers');
+    if (users.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    const superMode = isSuperAdmin(current);
+    el.innerHTML = users.map(u => {
+        const isSelf = current && u.username === current.username;
+        const roleTag = u.isSuper ? '超级管理员' : (u.role === 'admin' ? '管理员' : '普通成员');
+        const roleCls = u.isSuper || u.role === 'admin' ? 'admin' : 'user';
+        let btns = '';
+        if (!isSelf && !u.isSuper) {
+            if (superMode || (current && current.role === 'admin')) {
+                if (u.role === 'admin' && superMode) btns += `<button class="btn-sm" onclick="adminSetRole('${u.username}','user')">设为普通</button>`;
+                else if (u.role !== 'admin' && superMode) btns += `<button class="btn-sm btn-primary" onclick="adminSetRole('${u.username}','admin')">设为管理员</button>`;
+                if (superMode) {
+                    btns += `<button class="btn-sm" onclick="adminEditUsername('${u.username}')">改名</button>`;
+                    btns += `<button class="btn-sm" onclick="adminEditPassword('${u.username}')">改密</button>`;
+                }
+                btns += `<button class="btn-sm btn-danger" onclick="adminDeleteMember('${u.username}')">删除</button>`;
+            }
+        }
+        return `<div class="member-item">
+            <span class="mname">${escapeHtml(u.username)} ${isSelf ? '（我）' : ''}</span>
+            <span class="mrole ${roleCls}">${roleTag}</span>
+            ${btns}
+        </div>`;
+    }).join('');
+}
+async function adminAddMember() {
+    const name = document.getElementById('newMemberName').value.trim();
+    const pass = document.getElementById('newMemberPassword').value.trim();
+    if (!name) { showToast('请输入用户名'); return; }
+    if (name.length < 3 || name.length > 16) { showToast('用户名长度 3-16 位'); return; }
+    if (!pass || pass.length < 4) { showToast('密码至少 4 位'); return; }
+    const users = await getUsers();
+    if (users.find(u => u.username === name)) { showToast('用户名已存在'); return; }
+    users.push({ username: name, password: pass, role: 'user', isSuper: false, createdAt: Date.now() });
+    await saveUsers(users);
+    document.getElementById('newMemberName').value = '';
+    document.getElementById('newMemberPassword').value = '';
+    showToast('已添加成员 ' + name + '，密码 ' + pass);
+    renderMemberList();
+}
+async function adminDeleteMember(name) {
+    const current = await getCurrentUser();
+    if (!current) return;
+    if (name === current.username) { showToast('不能删除自己'); return; }
+    if (!confirm('确定删除成员 ' + name + ' ？')) return;
+    let users = await getUsers();
+    const target = users.find(u => u.username === name);
+    if (target && target.isSuper) { showToast('不能删除超级管理员'); return; }
+    users = users.filter(u => u.username !== name);
+    await saveUsers(users);
+    showToast('已删除成员');
+    renderMemberList(); renderRank();
+}
+async function adminSetRole(name, role) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以修改角色'); return; }
+    const users = await getUsers();
+    const u = users.find(x => x.username === name);
+    if (!u) { showToast('成员不存在'); return; }
+    if (u.isSuper) { showToast('不能修改超级管理员角色'); return; }
+    u.role = role;
+    await saveUsers(users);
+    showToast('已修改角色为 ' + (role === 'admin' ? '管理员' : '普通成员'));
+    renderMemberList(); renderRank();
+}
+async function adminEditUsername(name) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以改用户名'); return; }
+    const newName = prompt('将 ' + name + ' 改名为：', name);
+    if (newName === null) return;
+    const trimmed = newName.trim();
+    if (trimmed.length < 3 || trimmed.length > 16) { showToast('用户名长度需 3-16 位'); return; }
+    const users = await getUsers();
+    if (trimmed !== name && users.find(u => u.username === trimmed)) { showToast('新用户名已存在'); return; }
+    const u = users.find(x => x.username === name);
+    if (!u) { showToast('成员不存在'); return; }
+    u.username = trimmed;
+    await saveUsers(users);
+    const cur = await getCurrentUser();
+    if (cur && cur.username === name) {
+        await saveCurrentUser(u);
+        updateNavUI();
+    }
+    showToast('已改名为 ' + trimmed);
+    renderMemberList(); renderRank();
+}
+async function adminEditPassword(name) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以改密码'); return; }
+    const newPass = prompt('为 ' + name + ' 设置新密码：', '123456');
+    if (newPass === null) return;
+    const trimmed = newPass.trim();
+    if (trimmed.length < 4) { showToast('密码至少 4 位'); return; }
+    const users = await getUsers();
+    const u = users.find(x => x.username === name);
+    if (!u) { showToast('成员不存在'); return; }
+    u.password = trimmed;
+    await saveUsers(users);
+    showToast('已修改 ' + name + ' 的密码为 ' + trimmed);
+}
+async function changePassword() {
+    const user = await getCurrentUser();
+    if (!user) { showToast('请先登录'); return; }
+    const newPass = document.getElementById('newPasswordInput').value;
+    if (newPass.length < 4) { showToast('密码至少 4 位'); return; }
+    const users = await getUsers();
+    const u = users.find(x => x.username === user.username);
+    if (!u) { showToast('用户不存在'); return; }
+    u.password = newPass;
+    await saveUsers(users);
+    await saveCurrentUser(u);
+    document.getElementById('newPasswordInput').value = '';
+    showToast('密码已修改');
+}
+
+// ============================================================
+// 题目管理
+// ============================================================
+let editingProblemId = null;
+async function openProblemEditor(problemId) {
+    const user = await getCurrentUser();
+    if (!user || !isAdminRole(user)) { showToast('无权限'); return; }
+    editingProblemId = problemId || null;
+    const modal = document.getElementById('problemModal');
+    if (problemId) {
+        const problems = await getProblems();
+        const p = problems.find(x => x.id === problemId);
+        if (!p) { showToast('题目不存在'); return; }
+        if (!canEditProblem(user, p)) {
+            showToast('只能编辑自己出的题目');
+            return;
+        }
+        document.getElementById('problemModalTitle').textContent = '编辑题目';
+        document.getElementById('editProblemTitle').value = p.title || '';
+        document.getElementById('editProblemDiff').value = p.difficulty || 'easy';
+        document.getElementById('editProblemDesc').value = p.description || '';
+        document.getElementById('editProblemInput').value = p.inputFormat || '';
+        document.getElementById('editProblemOutput').value = p.outputFormat || '';
+        document.getElementById('editProblemSampleIn').value = p.sampleInput || '';
+        document.getElementById('editProblemSampleOut').value = p.sampleOutput || '';
+        document.getElementById('editProblemTestcases').value = (p.testcases || []).map(t => `${t.input} | ${t.output}`).join('\n');
+    } else {
+        document.getElementById('problemModalTitle').textContent = '新建题目';
+        document.getElementById('editProblemTitle').value = '';
+        document.getElementById('editProblemDiff').value = 'easy';
+        document.getElementById('editProblemDesc').value = '';
+        document.getElementById('editProblemInput').value = '';
+        document.getElementById('editProblemOutput').value = '';
+        document.getElementById('editProblemSampleIn').value = '';
+        document.getElementById('editProblemSampleOut').value = '';
+        document.getElementById('editProblemTestcases').value = '';
+    }
+    modal.classList.add('show');
+}
+function closeProblemModal() { document.getElementById('problemModal').classList.remove('show'); }
+async function saveProblem() {
+    const user = await getCurrentUser();
+    if (!user || !isAdminRole(user)) { showToast('无权限'); return; }
+    const title = document.getElementById('editProblemTitle').value.trim();
+    if (!title) { showToast('请填写题目标题'); return; }
+    const tcRaw = document.getElementById('editProblemTestcases').value.trim();
+    const testcases = [];
+    if (tcRaw) {
+        tcRaw.split('\n').forEach(line => {
+            const parts = line.split('|');
+            if (parts.length >= 2) testcases.push({ input: parts[0].trim(), output: parts[1].trim() });
+        });
+    }
+    const problems = await getProblems();
+    if (editingProblemId) {
+        const p = problems.find(x => x.id === editingProblemId);
+        if (p) {
+            if (!canEditProblem(user, p)) {
+                showToast('只能编辑自己出的题目');
+                return;
+            }
+            p.title = title;
+            p.difficulty = document.getElementById('editProblemDiff').value;
+            p.description = document.getElementById('editProblemDesc').value;
+            p.inputFormat = document.getElementById('editProblemInput').value;
+            p.outputFormat = document.getElementById('editProblemOutput').value;
+            p.sampleInput = document.getElementById('editProblemSampleIn').value;
+            p.sampleOutput = document.getElementById('editProblemSampleOut').value;
+            p.testcases = testcases;
+            p.updatedAt = Date.now();
+        }
+    } else {
+        problems.push({
+            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            title,
+            difficulty: document.getElementById('editProblemDiff').value,
+            description: document.getElementById('editProblemDesc').value,
+            inputFormat: document.getElementById('editProblemInput').value,
+            outputFormat: document.getElementById('editProblemOutput').value,
+            sampleInput: document.getElementById('editProblemSampleIn').value,
+            sampleOutput: document.getElementById('editProblemSampleOut').value,
+            testcases,
+            author: user.username,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        });
+    }
+    await saveProblems(problems);
+    closeProblemModal();
+    showToast('题目已保存');
+    renderAdminProblemList(); renderProblems();
+}
+async function adminDeleteProblem(id) {
+    const user = await getCurrentUser();
+    if (!user || !isAdminRole(user)) return;
+    const problems = await getProblems();
+    const p = problems.find(x => x.id === id);
+    if (!p) return;
+    if (!canDeleteProblem(user, p)) {
+        showToast('只能删除自己出的题目');
+        return;
+    }
+    if (!confirm('确定删除题目「' + p.title + '」？')) return;
+    await saveProblems(problems.filter(x => x.id !== id));
+    showToast('题目已删除');
+    renderAdminProblemList(); renderProblems();
+}
+async function renderAdminProblemList() {
+    const user = await getCurrentUser();
+    const problems = await getProblems();
+    const el = document.getElementById('adminProblemList');
+    const empty = document.getElementById('emptyAdminProblems');
+    if (problems.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    const superMode = isSuperAdmin(user);
+    el.innerHTML = problems.map(p => {
+        const canEdit = canEditProblem(user, p);
+        const canDelete = canDeleteProblem(user, p);
+        let permText = '';
+        if (superMode) permText = '<span class="perm-badge super">👑 可编辑/删除</span>';
+        else if (canEdit) permText = '<span class="perm-badge admin">🛡 我的题目</span>';
+        else permText = '<span class="readonly-tag">🔒 只读</span>';
+        return `<div class="member-item">
+            <span class="mname">${escapeHtml(p.title)} <span style="font-size:0.68rem; color:#6a85b0;">by ${escapeHtml(p.author || '未知')}</span> ${permText}</span>
+            <span class="pdiff ${p.difficulty}" style="font-size:0.65rem;">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</span>
+            ${canEdit ? `<button class="btn-sm" onclick="openProblemEditor('${p.id}')">编辑</button>` : ''}
+            ${canDelete ? `<button class="btn-sm btn-danger" onclick="adminDeleteProblem('${p.id}')">删除</button>` : ''}
+        </div>`;
+    }).join('');
+}
+
+// ============================================================
+// 数据备份 / 导入 / 清空
+// ============================================================
+async function exportBackup() {
+    const data = {
+        version: 5,
+        exportedAt: Date.now(),
+        users: await getUsers(),
+        problems: await getProblems(),
+        submissions: await getSubmissions()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nixiaozi_oj_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📦 备份已导出');
+}
+function importBackup() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const data = JSON.parse(text);
+            if (data.users) await saveUsers(data.users);
+            if (data.problems) await saveProblems(data.problems);
+            if (data.submissions) {
+                await idbClear('submissions');
+                for (const s of data.submissions) await idbPut('submissions', s);
+                lsSet(LS_KEYS.submissions, data.submissions.slice(-200));
+            }
+            showToast('📥 导入成功');
+            updateNavUI();
+            renderHomeStats();
+        } catch (err) {
+            showToast('导入失败：' + err.message);
+        }
+    };
+    input.click();
+}
+async function clearAllData() {
+    if (!confirm('确定清空所有数据（用户、题目、提交）？此操作不可恢复！')) return;
+    await idbClear('users'); await idbClear('problems'); await idbClear('submissions'); await idbClear('config');
+    lsSet(LS_KEYS.users, []); lsSet(LS_KEYS.problems, []); lsSet(LS_KEYS.submissions, []); lsSet(LS_KEYS.currentUser, null);
+    await initDataIfNeeded();
+    updateNavUI();
+    renderHomeStats();
+    showToast('已清空并重新初始化');
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+(async function init() {
+    await openIDB();
+    await initDataIfNeeded();
+    renderSyntax();
+    await updateNavUI();
+    const user = await getCurrentUser();
+    if (user) showPage('home'); else showPage('auth');
+    switchAuthTab('login');
+    updateStorageInfo();
+})();
+</script>
+</body>
+</html>deg,#bdd4ff,#8fb5ff); -webkit-background-clip:text; background-clip:text; color:transparent; cursor:pointer; }
     .nav-links { display:flex; gap:1rem; margin-left:1rem; }
     .nav-links a { color:#9ab4e0; text-decoration:none; font-size:0.85rem; padding:0.3rem 0.8rem; border-radius:0.5rem; transition:0.15s; cursor:pointer; }
     .nav-links a:hover, .nav-links a.active { background:#1a2740; color:#fff; }
