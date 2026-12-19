@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>你小子 OJ · 已过打勾版</title>
+<title>你小子 OJ · 权限区分版</title>
 <style>
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Fira Code',monospace; }
     body { background: radial-gradient(circle at 20% 10%, #0d1526, #05080f 90%); min-height:100vh; color:#e2ecff; }
@@ -97,6 +97,10 @@
     .problem-filter { display:flex; gap:0.5rem; margin-bottom:0.6rem; flex-wrap:wrap; }
     .problem-filter button { font-size:0.7rem; padding:0.2rem 0.7rem; border-radius:1rem; background:#0f1726; border:1px solid #24344f; color:#8aa4d4; cursor:pointer; }
     .problem-filter button.active { background:#2f5288; color:#fff; border-color:#7aa2ff; }
+    .perm-badge { font-size:0.65rem; padding:0.1rem 0.5rem; border-radius:0.8rem; margin-left:0.4rem; }
+    .perm-badge.super { background:#3a2a1a; color:#ffcc7a; border:1px solid #7a5a3a; }
+    .perm-badge.admin { background:#1a2740; color:#8aa4d4; border:1px solid #2c4062; }
+    .readonly-tag { font-size:0.65rem; color:#5f7aa8; padding:0.1rem 0.5rem; border-radius:0.8rem; background:#0f1726; border:1px dashed #2c4062; }
 </style>
 </head>
 <body>
@@ -137,7 +141,8 @@
             这是一个以 C++ 为模板创造的「你小子」编程语言在线评测平台。<br>
             初始内置 <strong style="color:#bdd4ff;">100 道题目</strong>：<strong style="color:#7ae0b0;">33 简单</strong> + <strong style="color:#ffcc7a;">34 中等</strong> + <strong style="color:#ff9eb5;">33 困难</strong>。<br>
             代码编辑器支持 <strong style="color:#7ae0b0;">Eclipse 风格自动补全</strong>：输入 <code>{</code> 自动补 <code>}</code>，回车智能缩进，Tab 插入 4 空格。<br>
-            已通过的题目会在题目列表前显示 <strong style="color:#7ae0b0;">✅</strong>，尝试未通过显示 <strong style="color:#ffcc7a;">🔸</strong>。
+            已通过的题目会在题目列表前显示 <strong style="color:#7ae0b0;">✅</strong>，尝试未通过显示 <strong style="color:#ffcc7a;">🔸</strong>。<br>
+            题目管理：<strong style="color:#ffcc7a;">超管</strong>可编辑/删除全部题目，<strong style="color:#8aa4d4;">管理员</strong>只能编辑/删除自己出的题目。
         </p>
         <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
             <button class="btn-sm btn-primary" onclick="showPage('problems')">开始做题</button>
@@ -272,7 +277,7 @@ playgame main() {
         </div>
         <div class="admin-right">
             <div class="card">
-                <h2>📝 题目管理</h2>
+                <h2>📝 题目管理 <span id="problemPermHint" class="perm-badge admin"></span></h2>
                 <div style="margin-bottom:0.8rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
                     <button class="btn-sm btn-success" onclick="openProblemEditor()">+ 新建题目</button>
                 </div>
@@ -427,6 +432,32 @@ async function getCurrentUser() {
         if (u !== undefined && u !== null) return u;
         return lsGet(LS_KEYS.currentUser, null);
     } catch (e) { return lsGet(LS_KEYS.currentUser, null); }
+}
+
+// ============================================================
+// 权限判断工具
+// ============================================================
+function isSuperAdmin(user) {
+    return user && user.isSuper === true;
+}
+function isAdminRole(user) {
+    return user && (user.role === 'admin' || user.isSuper === true);
+}
+function canEditProblem(user, problem) {
+    if (!user) return false;
+    if (isSuperAdmin(user)) return true;
+    if (user.role === 'admin') {
+        return problem.author === user.username;
+    }
+    return false;
+}
+function canDeleteProblem(user, problem) {
+    if (!user) return false;
+    if (isSuperAdmin(user)) return true;
+    if (user.role === 'admin') {
+        return problem.author === user.username;
+    }
+    return false;
 }
 
 // ============================================================
@@ -977,7 +1008,6 @@ async function renderProblems() {
     const user = await getCurrentUser();
     const subs = await getSubmissions();
 
-    // 计算当前用户的题目状态
     const acSet = new Set();
     const triedSet = new Set();
     if (user) {
@@ -987,7 +1017,6 @@ async function renderProblems() {
         });
     }
 
-    // 过滤
     let filtered = problems;
     if (problemFilter === 'ac') filtered = problems.filter(p => acSet.has(p.id));
     else if (problemFilter === 'tried') filtered = problems.filter(p => triedSet.has(p.id) && !acSet.has(p.id));
@@ -1036,7 +1065,6 @@ async function openSolve(problemId) {
     if (!p) { showToast('题目不存在'); return; }
     currentProblem = p;
 
-    // 查询当前用户是否已 AC 此题
     const user = await getCurrentUser();
     let acBadge = '';
     if (user) {
@@ -1302,7 +1330,6 @@ async function submitSolve() {
             time: Date.now()
         });
 
-        // 如果 AC 了，更新题目头部显示 ✅
         if (passed === testcases.length) {
             const badge = document.createElement('span');
             badge.style.cssText = 'color:#7ae0b0; font-size:0.85rem; margin-left:0.5rem;';
@@ -1428,6 +1455,14 @@ function renderSyntax() {
 async function renderAdmin() {
     const user = await getCurrentUser();
     if (!user || (user.role !== 'admin' && !user.isSuper)) { showToast('无权限访问管理面板'); showPage('home'); return; }
+    const hint = document.getElementById('problemPermHint');
+    if (isSuperAdmin(user)) {
+        hint.textContent = '👑 超级管理员：可编辑/删除全部题目';
+        hint.className = 'perm-badge super';
+    } else {
+        hint.textContent = '🛡 管理员：只能编辑/删除自己出的题目';
+        hint.className = 'perm-badge admin';
+    }
     renderMemberList();
     renderAdminProblemList();
 }
@@ -1438,17 +1473,22 @@ async function renderMemberList() {
     const empty = document.getElementById('emptyMembers');
     if (users.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
     empty.style.display = 'none';
+    const superMode = isSuperAdmin(current);
     el.innerHTML = users.map(u => {
         const isSelf = current && u.username === current.username;
         const roleTag = u.isSuper ? '超级管理员' : (u.role === 'admin' ? '管理员' : '普通成员');
         const roleCls = u.isSuper || u.role === 'admin' ? 'admin' : 'user';
         let btns = '';
         if (!isSelf && !u.isSuper) {
-            if (u.role === 'admin') btns += `<button class="btn-sm" onclick="adminSetRole('${u.username}','user')">设为普通</button>`;
-            else btns += `<button class="btn-sm btn-primary" onclick="adminSetRole('${u.username}','admin')">设为管理员</button>`;
-            btns += `<button class="btn-sm" onclick="adminEditUsername('${u.username}')">改名</button>`;
-            btns += `<button class="btn-sm" onclick="adminEditPassword('${u.username}')">改密</button>`;
-            btns += `<button class="btn-sm btn-danger" onclick="adminDeleteMember('${u.username}')">删除</button>`;
+            if (superMode || (current && current.role === 'admin')) {
+                if (u.role === 'admin' && superMode) btns += `<button class="btn-sm" onclick="adminSetRole('${u.username}','user')">设为普通</button>`;
+                else if (u.role !== 'admin' && superMode) btns += `<button class="btn-sm btn-primary" onclick="adminSetRole('${u.username}','admin')">设为管理员</button>`;
+                if (superMode) {
+                    btns += `<button class="btn-sm" onclick="adminEditUsername('${u.username}')">改名</button>`;
+                    btns += `<button class="btn-sm" onclick="adminEditPassword('${u.username}')">改密</button>`;
+                }
+                btns += `<button class="btn-sm btn-danger" onclick="adminDeleteMember('${u.username}')">删除</button>`;
+            }
         }
         return `<div class="member-item">
             <span class="mname">${escapeHtml(u.username)} ${isSelf ? '（我）' : ''}</span>
@@ -1473,23 +1513,38 @@ async function adminAddMember() {
     renderMemberList();
 }
 async function adminDeleteMember(name) {
+    const current = await getCurrentUser();
+    if (!current) return;
+    if (!isSuperAdmin(current) && current.role === 'admin') {
+        // 普通管理员也可以删除成员（按之前的逻辑），这里只限制不能删自己
+        if (name === current.username) { showToast('不能删除自己'); return; }
+    } else if (isSuperAdmin(current)) {
+        if (name === current.username) { showToast('不能删除自己'); return; }
+    }
     if (!confirm('确定删除成员 ' + name + ' ？')) return;
     let users = await getUsers();
+    const target = users.find(u => u.username === name);
+    if (target && target.isSuper) { showToast('不能删除超级管理员'); return; }
     users = users.filter(u => u.username !== name);
     await saveUsers(users);
     showToast('已删除成员');
     renderMemberList(); renderRank();
 }
 async function adminSetRole(name, role) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以修改角色'); return; }
     const users = await getUsers();
     const u = users.find(x => x.username === name);
     if (!u) { showToast('成员不存在'); return; }
+    if (u.isSuper) { showToast('不能修改超级管理员角色'); return; }
     u.role = role;
     await saveUsers(users);
     showToast('已修改角色为 ' + (role === 'admin' ? '管理员' : '普通成员'));
     renderMemberList(); renderRank();
 }
 async function adminEditUsername(name) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以改用户名'); return; }
     const newName = prompt('将 ' + name + ' 改名为：', name);
     if (newName === null) return;
     const trimmed = newName.trim();
@@ -1500,7 +1555,6 @@ async function adminEditUsername(name) {
     if (!u) { showToast('成员不存在'); return; }
     u.username = trimmed;
     await saveUsers(users);
-    // 如果改的是当前登录用户，更新 session
     const cur = await getCurrentUser();
     if (cur && cur.username === name) {
         await saveCurrentUser(u);
@@ -1510,6 +1564,8 @@ async function adminEditUsername(name) {
     renderMemberList(); renderRank();
 }
 async function adminEditPassword(name) {
+    const current = await getCurrentUser();
+    if (!isSuperAdmin(current)) { showToast('只有超级管理员可以改密码'); return; }
     const newPass = prompt('为 ' + name + ' 设置新密码：', '123456');
     if (newPass === null) return;
     const trimmed = newPass.trim();
@@ -1537,18 +1593,23 @@ async function changePassword() {
 }
 
 // ============================================================
-// 题目管理
+// 题目管理（超管可编辑/删除全部；管理员只能编辑/删除自己的）
 // ============================================================
 let editingProblemId = null;
 async function openProblemEditor(problemId) {
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'admin' && !user.isSuper)) { showToast('无权限'); return; }
+    if (!user || !isAdminRole(user)) { showToast('无权限'); return; }
     editingProblemId = problemId || null;
     const modal = document.getElementById('problemModal');
     if (problemId) {
         const problems = await getProblems();
         const p = problems.find(x => x.id === problemId);
         if (!p) { showToast('题目不存在'); return; }
+        // 编辑权限校验：超管全部可编辑；普通管理员只能编辑自己出的
+        if (!canEditProblem(user, p)) {
+            showToast('只能编辑自己出的题目');
+            return;
+        }
         document.getElementById('problemModalTitle').textContent = '编辑题目';
         document.getElementById('editProblemTitle').value = p.title || '';
         document.getElementById('editProblemDiff').value = p.difficulty || 'easy';
@@ -1574,7 +1635,7 @@ async function openProblemEditor(problemId) {
 function closeProblemModal() { document.getElementById('problemModal').classList.remove('show'); }
 async function saveProblem() {
     const user = await getCurrentUser();
-    if (!user || (user.role !== 'admin' && !user.isSuper)) { showToast('无权限'); return; }
+    if (!user || !isAdminRole(user)) { showToast('无权限'); return; }
     const title = document.getElementById('editProblemTitle').value.trim();
     if (!title) { showToast('请填写题目标题'); return; }
     const tcRaw = document.getElementById('editProblemTestcases').value.trim();
@@ -1589,7 +1650,10 @@ async function saveProblem() {
     if (editingProblemId) {
         const p = problems.find(x => x.id === editingProblemId);
         if (p) {
-            if (!user.isSuper && p.author !== user.username) { showToast('只能编辑自己出的题目'); return; }
+            if (!canEditProblem(user, p)) {
+                showToast('只能编辑自己出的题目');
+                return;
+            }
             p.title = title;
             p.difficulty = document.getElementById('editProblemDiff').value;
             p.description = document.getElementById('editProblemDesc').value;
@@ -1623,11 +1687,14 @@ async function saveProblem() {
 }
 async function adminDeleteProblem(id) {
     const user = await getCurrentUser();
-    if (!user) return;
+    if (!user || !isAdminRole(user)) return;
     const problems = await getProblems();
     const p = problems.find(x => x.id === id);
     if (!p) return;
-    if (!user.isSuper && p.author !== user.username) { showToast('只能删除自己出的题目'); return; }
+    if (!canDeleteProblem(user, p)) {
+        showToast('只能删除自己出的题目');
+        return;
+    }
     if (!confirm('确定删除题目「' + p.title + '」？')) return;
     await saveProblems(problems.filter(x => x.id !== id));
     showToast('题目已删除');
@@ -1640,13 +1707,20 @@ async function renderAdminProblemList() {
     const empty = document.getElementById('emptyAdminProblems');
     if (problems.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
     empty.style.display = 'none';
+
+    const superMode = isSuperAdmin(user);
     el.innerHTML = problems.map(p => {
-        const canEdit = user && (user.isSuper || p.author === user.username);
+        const canEdit = canEditProblem(user, p);
+        const canDelete = canDeleteProblem(user, p);
+        let permText = '';
+        if (superMode) permText = '<span class="perm-badge super">👑 可编辑/删除</span>';
+        else if (canEdit) permText = '<span class="perm-badge admin">🛡 我的题目</span>';
+        else permText = '<span class="readonly-tag">🔒 只读</span>';
         return `<div class="member-item">
-            <span class="mname">${escapeHtml(p.title)} <span style="font-size:0.68rem; color:#6a85b0;">by ${escapeHtml(p.author || '未知')}</span></span>
+            <span class="mname">${escapeHtml(p.title)} <span style="font-size:0.68rem; color:#6a85b0;">by ${escapeHtml(p.author || '未知')}</span> ${permText}</span>
             <span class="pdiff ${p.difficulty}" style="font-size:0.65rem;">${p.difficulty === 'easy' ? '简单' : p.difficulty === 'medium' ? '中等' : '困难'}</span>
-            ${canEdit ? `<button class="btn-sm" onclick="openProblemEditor('${p.id}')">编辑</button>
-            <button class="btn-sm btn-danger" onclick="adminDeleteProblem('${p.id}')">删除</button>` : ''}
+            ${canEdit ? `<button class="btn-sm" onclick="openProblemEditor('${p.id}')">编辑</button>` : ''}
+            ${canDelete ? `<button class="btn-sm btn-danger" onclick="adminDeleteProblem('${p.id}')">删除</button>` : ''}
         </div>`;
     }).join('');
 }
